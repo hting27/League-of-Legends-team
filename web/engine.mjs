@@ -23,7 +23,12 @@ export function bestRank(p) {
   if (a === null && b === null) return null;
   return b !== null && (a === null || b > a) ? { rank: p.flex, queue: '彈性' } : { rank: p.solo, queue: '單雙' };
 }
-export function playerScore(p) { return rankScore(bestRank(p)?.rank); }
+export function playerScore(p) {
+  const best = bestRank(p);
+  if (best) return rankScore(best.rank);
+  // A confirmed unranked player has a fixed score; missing lookup data stays unknown.
+  return [p.solo, p.flex].some(rank => rank?.tier === 'UNRANKED') ? 750 : null;
+}
 export function balance(players, { mode = 'rift', roleWeight = 300, neutral = 1200, strategy = 'balanced', random = Math.random } = {}) {
   const aram = mode === 'aram';
   if (aram ? players.length < 2 || players.length > 10 : players.length !== 10) {

@@ -73,3 +73,28 @@ test('rank conversion respects tiers, divisions and master LP',()=>{assert.equal
 test('exhaustive split keeps ten unique players, five distinct roles and zero gap when possible',()=>{const ps=Array.from({length:10},(_,i)=>({id:String(i),solo:{tier:'GOLD',division:4,lp:0},roles:{[ROLES[i%5]]:100}}));const r=balance(ps)[0];assert.equal(r.diff,0);assert.equal(r.roleFit,100);assert.equal(new Set([...r.blue,...r.red].map(p=>p.id)).size,10);assert.deepEqual(r.blue.map(p=>p.assigned),ROLES);assert.throws(()=>balance(ps.slice(1)));});
 test('unknown ranks are neutral estimates, never fabricated ranks',()=>{const r=balance(Array.from({length:10},(_,i)=>({id:String(i)})))[0];assert.ok(r.blue.every(p=>p.estimated));assert.equal(r.diff,0);});
 test('parser separates current rank from peak and historical tiers',()=>{const html='<script type="application/ld+json">'+JSON.stringify({'@graph':[{'@type':'Person',name:'Demo#TW2'}]})+'</script><div>Ranked Solo/Duo Master 381 LP Challenger 2,259 LP Top tier Ranked Solo/Duo Season Tier LP S2025 Master 285 Ranked Flex Emerald 2 49 LP Ranked 5s Unranked</div>';const r=parseOPGG(html,'Demo#TW2');assert.equal(r.solo.tier,'MASTER');assert.equal(r.solo.lp,381);assert.equal(r.flex.tier,'EMERALD');assert.equal(r.flex.division,2);assert.throws(()=>parseOPGG(html,'wrong#TW2'));assert.equal(r.warning.length>0,true);});
+
+
+test('confirmed unranked players use 750 in every ranked grouping mode while valid ranks still take precedence',()=>{
+ const unranked={tier:'UNRANKED',division:4,lp:0};
+ assert.equal(playerScore({solo:unranked,flex:unranked}),750);
+ assert.equal(playerScore({solo:unranked}),750);
+ assert.equal(playerScore({flex:unranked}),750);
+ assert.equal(playerScore({solo:unranked,flex:{tier:'IRON',division:4,lp:0}}),0);
+ assert.equal(playerScore({solo:{tier:'GOLD',division:4,lp:0},flex:unranked}),1200);
+ assert.equal(playerScore({solo:null,flex:null}),null);
+ const mixed=[{id:'Unranked',solo:unranked,flex:unranked},{id:'Gold',solo:{tier:'GOLD',division:4,lp:0}}];
+ const aram=balance(mixed,{mode:'aram'})[0];
+ assert.equal(aram.diff,450);
+ assert.equal(aram.blueScore+aram.redScore,1950);
+ const ten=Array.from({length:10},(_,i)=>i<2?{id:String(i),solo:unranked,flex:unranked}:{id:String(i),solo:{tier:'GOLD',division:4,lp:0}});
+ for(const options of [{},{mode:'aram'},{strategy:'random',random:()=>0}]){
+  for(const result of balance(ten,options)){
+   const players=[...result.blue,...result.red];
+   assert.equal(players.reduce((sum,p)=>sum+p.score,0),11100);
+   for(const player of players.filter(p=>Number(p.id)<2)){
+    assert.equal(player.score,750);assert.equal(player.estimated,false);assert.equal(player.solo.tier,'UNRANKED');
+   }
+  }
+ }
+});
