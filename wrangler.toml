@@ -3,7 +3,7 @@ main = "dist/server/index.js"
 compatibility_date = "2025-04-01"
 
 [build]
-command = "node scripts/build.mjs"
+command = "node scripts/build-api.mjs"
 
 [vars]
 ALLOWED_ORIGINS = "https://hting27.github.io"

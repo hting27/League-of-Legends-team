@@ -4,7 +4,7 @@ import worker from '../dist/server/index.js';
 const html=readFileSync('index.html','utf8');
 assert.ok(!html.includes('/* STYLES */')&&!html.includes('// ENGINE')&&!html.includes('// APP'));
 assert.ok(html.includes('超負荷#5169&#10;冠緯同學#tw2&#10;西門夜說#1234'));
-assert.ok(html.includes('src="./config.js"'));
+assert.match(html,/src="\.\/config\.js\?v=[a-f0-9]{12}"/);
 for(const m of html.matchAll(/src="(\.\/assets\/[^"?]+)"/g))assert.ok(existsSync(m[1]),'Missing asset '+m[1]);
 assert.ok(!/src="\/poro/.test(html));
 new Function(html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]);

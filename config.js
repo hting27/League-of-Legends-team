@@ -1,3 +1,2 @@
-// GitHub Pages cannot run the OP.GG server. Set this to your deployed Worker origin.
-// Example: apiBaseUrl: 'https://league-of-legends-team-api.YOUR-SUBDOMAIN.workers.dev'
-window.RIFT_CONFIG = { apiBaseUrl: '' };
+// Public OP.GG lookup service; no credentials are stored in the browser.
+window.RIFT_CONFIG = { apiBaseUrl: 'https://league-of-legends-team-api.brown72015.workers.dev' };

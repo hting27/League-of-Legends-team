@@ -14,18 +14,20 @@
 
 儲存後，GitHub 會自動發布。更新根目錄檔案後會再次發布，不需要 Node 建置服務。
 
-預計網址：https://hting27.github.io/League-of-Legends-team/
+正式網址：https://hting27.github.io/League-of-Legends-team/
 
 ## OP.GG 自動查詢後端
 
-GitHub Pages 只能提供靜態檔案，無法執行 OP.GG 搜尋與牌位查詢後端。**尚未設定後端時，畫面會顯示查詢未啟用；可輸入完整 Riot ID，分隊後從「編輯」手動設定牌位。** 截圖辨識在瀏覽器執行，不需要後端；僅有名稱而沒有 #標籤時，需設定後端才能搜尋完整帳號。
+正式網站已連接 Cloudflare Worker：https://league-of-legends-team-api.brown72015.workers.dev。GitHub Pages 提供網頁，Worker 負責 OP.GG 搜尋、等級、牌位及路線查詢。截圖辨識在瀏覽器執行。若 OP.GG 暫時無法提供資料，網頁會顯示錯誤並可手動修正，不會捏造牌位。
 
 本專案已附 Cloudflare Worker，無需 Riot 或 OP.GG API 金鑰：
 
 1. 安裝 Node.js，登入自己的 Cloudflare 帳號。
 2. 在專案目錄執行 `npx wrangler login`，再執行 `npx wrangler deploy`。
 3. 將部署取得的 Worker 網址填入根目錄 config.js 的 apiBaseUrl。
-4. 把更新的 config.js 提交至 main，等候 Pages 自動更新。
+4. 執行 `npm run build:pages` 後，把 config.js 與重建的 index.html 提交至 main，等候 Pages 自動更新。首頁會依設定內容更新快取版本。
+
+也可執行 `npm run build:api`，把 dist/server/index.js 的內容貼至 Cloudflare 管理頁面的 Worker 編輯器並部署。此版本只包含 API。
 
 wrangler.toml 的 ALLOWED_ORIGINS 已設為 https://hting27.github.io。使用其他網域時，需同步調整來源；不需把密鑰放進前端或倉庫。
 
@@ -51,6 +53,7 @@ wrangler.toml 的 ALLOWED_ORIGINS 已設為 https://hting27.github.io。使用�
 
 - `npm run build`：重建根目錄首頁與 Worker。
 - `npm run build:pages`：只重建根目錄首頁與圖片。
+- `npm run build:api`：只建置 OP.GG API Worker。
 - `npm run dev`：啟動本機完整預覽。
 - `npm test`：檢查分隊、牌位換算、房間訊息、帳號配對與頁面解析。
 - `node scripts/check-pages.mjs`：建置後檢查首頁、相對圖片路徑與後端 CORS。
