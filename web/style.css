@@ -58,3 +58,10 @@ body:not([data-section=fun]) .fun-only,body[data-section=fun] .ranked-only,body[
 .ranked-player>.lane-icon,.ranked-player>.aram-player-number{align-self:center}
 .ranked-player .result-rank>span{font-size:1rem;line-height:1.7;white-space:nowrap}
 .ranked-player .rank .lp{display:inline;font-size:inherit;line-height:inherit;margin:0 0 0 .25em}
+
+/* Keep the grouping label and its dropdown on one compact row. */
+.workspace .settings-title{display:flex;align-items:center;gap:20px;margin-bottom:0;padding-right:80px;min-width:0}
+.workspace .settings-title h2{flex-shrink:0;white-space:nowrap}
+.workspace .settings-title select{flex:1;min-width:0;max-width:460px}
+.settings-poro{top:50%;transform:translateY(-50%)}
+@media(max-width:580px){.workspace .settings-title{gap:12px;padding-right:0}}
