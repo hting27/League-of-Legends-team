@@ -73,3 +73,15 @@ body:not([data-section=fun]) .fun-only,body[data-section=fun] .ranked-only,body[
 .workspace .server-heading{justify-content:flex-start;gap:20px;padding-right:80px;min-width:0}
 .workspace .server-heading select{flex:1;min-width:0;max-width:460px}
 @media(max-width:580px){.workspace .server-heading{gap:12px;padding-right:0}}
+
+/* Put the two setup controls on one row, with a poro centered between them. */
+.lobby-controls{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);align-items:center;gap:20px;padding:20px 26px 0}
+.lobby-control{display:flex;align-items:center;gap:12px;min-width:0}
+.grouping-control{grid-column:1;grid-row:1}
+.server-control{grid-column:3;grid-row:1}
+.lobby-control h2{flex:0 0 4em;white-space:nowrap}
+.lobby-control select{flex:1;min-width:0;max-width:none}
+.control-poro{display:block;grid-column:2;grid-row:1;width:60px;height:60px;justify-self:center}
+body[data-section=aram] .server-control{grid-column:1/-1;max-width:552px}
+body[data-section=aram] .control-poro{display:none}
+@media(max-width:680px){.lobby-controls{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px;padding:21px 21px 0}.lobby-control{flex-direction:column;align-items:stretch;gap:8px}.lobby-control h2{flex:initial;font-size:1rem}.control-poro{width:40px;height:40px}body[data-section=aram] .server-control{flex-direction:row;align-items:center}body[data-section=aram] .server-control h2{flex:0 0 4em}}
