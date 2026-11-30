@@ -93,28 +93,37 @@ $('#riftMode').onclick=()=>setMode('rift');$('#aramMode').onclick=()=>setMode('a
 $('#funGame').onchange=()=>{funGame=$('#funGame').value==='aram'?'aram':'rift';invalidate();render();save();};
 function generate(){try{results=mode==='fun'?[randomTeams(players,{mode:gameMode()})]:balance(players,groupingOptions());option=0;showResult();$('#results').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){toast(e.message);}}
 
+
+const LANE_SHAPES={
+ TOP:'<path fill="#414141" fill-rule="evenodd" d="M4 4h24v24H4zm5 5v14h14V9z"/><path d="M4 4h24l-5 5H9v14l-5 5z"/><path fill="#414141" d="M13 13h6v6h-6z"/>',
+ JUNGLE:'<path d="M15 29C12 20 7 20 5 12L2 4c7 5 9 11 11 16C12 12 13 6 16 1c-1 9 1 11 1 18C20 12 23 7 29 3c-4 7-4 11-9 17l-3 9z"/><path d="M6 17l-4-5c0 10 5 11 9 13zM22 19l8-7c-2 10-5 10-10 14z"/>',
+ MID:'<path fill="#414141" fill-rule="evenodd" d="M4 4h24v24H4zm5 5v14h14V9z"/><path d="M4 24L24 4h4v4L8 28H4z"/>',
+ ADC:'<path fill="#414141" fill-rule="evenodd" d="M4 4h24v24H4zm5 5v14h14V9z"/><path d="M28 28H4l5-5h14V9l5-5z"/><path fill="#414141" d="M13 13h6v6h-6z"/>',
+ SUPPORT:'<path d="M12 2h8l2 4-6 7-6-7zM2 9h10l3 6-5 3-2-4-5-2zM30 9H20l-3 6 5 3 2-4 5-2zM14 14l2 2 2-2 2 13-4 4-4-4z"/>'
+};
+function laneHtml(role){return '<div class="lane-icon"><svg class="lane-glyph" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">'+(LANE_SHAPES[role]||'')+'</svg><b>'+esc(role)+'</b></div>';}
+
 function showResult(){const r=results[option];if(!r)return;$('#resultContent').hidden=false;$('#resultEmpty').hidden=true;$('#resultActions').hidden=false;$('#alternativeBtn').disabled=mode!=='fun'&&results.length<2;$('#alternativeBtn').textContent=mode==='fun'?'重新隨機':'其他方案';$('#blueTeamTitle').textContent='藍方隊伍（'+r.blue.length+' 人）';$('#redTeamTitle').textContent='紅方隊伍（'+r.red.length+' 人）';
  if(r.entertainment){
   for(const side of ['blue','red'])$('#'+side+'Players').innerHTML=r[side].map((p,i)=>{
-   const tag=p.id.lastIndexOf('#'),name=tag>=0?p.id.slice(0,tag):p.id;
-   const leading=r.mode==='rift'?'<div class="lane-icon"><b>'+ROLE_NAMES[p.assigned]+'</b><small>'+p.assigned+'</small></div>':'<span class="aram-player-number">'+(i+1)+'</span>';
-   return '<div class="team-player">'+leading+'<div class="player-info"><div class="id-name">'+esc(name)+'</div>'+(tag>=0?'<div class="hint">#'+esc(p.id.slice(tag+1))+'</div>':'')+'</div></div>';
+   const leading=r.mode==='rift'?laneHtml(p.assigned):'<span class="aram-player-number">'+(i+1)+'</span>';
+   return '<div class="team-player">'+leading+'<div class="player-info"><div class="id-name" title="'+esc(p.id)+'">'+esc(p.id)+'</div></div></div>';
   }).join('');
   return;
  }
 
  $('#gapValue').textContent=Math.abs(r.blueScore-r.redScore)+' 分';$('#fitValue').textContent=r.roleFit===null?'':r.roleFit+'%';$('#optionValue').textContent=(option+1)+' / '+results.length;$('#blueAvg').textContent=r.blueScore;$('#redAvg').textContent=r.redScore;
- for(const side of ['blue','red'])$('#'+side+'Players').innerHTML=r[side].map((p,i)=>{const best=bestRank(p);const note=p.error?'查詢失敗 · '+(p.estimated?'分數暫估':'沿用先前資料'):p.manual?(p.estimated?'手動修正 · 分數暫估':'手動修正'):p.source==='DEMO'?'示範資料':p.estimated?'牌位未知 · 分數暫估':r.mode==='aram'?'':topRoles(p)[0]?.[0]===p.assigned?'主路線':Object.keys(p.roles||{}).length?'路線調配':'路線待確認';
- const leading=r.mode==='aram'?'<span class="aram-player-number">'+(i+1)+'</span>':'<div class="lane-icon"><b>'+ROLE_NAMES[p.assigned]+'</b><small>'+p.assigned+'</small></div>';
- return '<div class="team-player">'+leading+'<div class="player-info"><div class="id-name">'+esc(p.id.split('#')[0])+'</div><div class="hint">#'+esc(p.id.split('#')[1])+(note?' · '+note:'')+'</div><button class="edit-btn" data-edit="'+players.findIndex(q=>q.id===p.id&&q.region===p.region)+'" '+(busy?'disabled':'')+'>編輯</button></div><div class="result-rank">'+rankHtml(best?.rank||p.solo||p.flex)+'<div class="hint">'+(best?'採用'+best.queue+' · ':'')+p.score+' 分</div></div></div>';}).join('');}
+ for(const side of ['blue','red'])$('#'+side+'Players').innerHTML=r[side].map((p,i)=>{const best=bestRank(p);
+ const leading=r.mode==='aram'?'<span class="aram-player-number">'+(i+1)+'</span>':laneHtml(p.assigned);
+ return '<div class="team-player">'+leading+'<div class="player-info"><div class="id-name" title="'+esc(p.id)+'">'+esc(p.id)+'</div><button class="edit-btn" data-edit="'+players.findIndex(q=>q.id===p.id&&q.region===p.region)+'" '+(busy?'disabled':'')+'>編輯</button></div><div class="result-rank">'+rankHtml(best?.rank||p.solo||p.flex)+'<div class="hint">'+(best?'採用'+best.queue+' · ':'')+p.score+' 分</div></div></div>';}).join('');}
 $('#alternativeBtn').onclick=()=>{if(mode==='fun'){generate();return;}option=(option+1)%results.length;showResult();};$('#swapBtn').onclick=()=>{const r=results[option];[r.blue,r.red]=[r.red,r.blue];[r.blueScore,r.redScore]=[r.redScore,r.blueScore];showResult();};
 $('#copyBtn').onclick=async()=>{const r=results[option];let text;
  if(r.entertainment){
   text='自動分組 · 娛樂模式 · '+gameName(r.mode)+'\n';
-  for(const side of ['blue','red'])text+='\n'+(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人）\n'+r[side].map(p=>(r.mode==='rift'?ROLE_NAMES[p.assigned]+'：':'')+p.id).join('\n')+'\n';
+  for(const side of ['blue','red'])text+='\n'+(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人）\n'+r[side].map(p=>(r.mode==='rift'?p.assigned+'：':'')+p.id).join('\n')+'\n';
  }else{
   text='自動分組 · '+modeName()+(r.strategy==='random'?' · 全部隨機':'')+'\n單雙、彈性取高\n';
-  for(const side of ['blue','red'])text+='\n'+(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人） · 平均參考分 '+r[side+'Score']+'\n'+r[side].map(p=>(r.mode==='aram'?'':ROLE_NAMES[p.assigned]+'：')+p.id+(p.estimated?'（分數暫估）':'')).join('\n')+'\n';
+  for(const side of ['blue','red'])text+='\n'+(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人） · 平均參考分 '+r[side+'Score']+'\n'+r[side].map(p=>(r.mode==='aram'?'':p.assigned+'：')+p.id).join('\n')+'\n';
   text+='\n平均分差 '+Math.abs(r.blueScore-r.redScore)+(r.mode==='aram'?'':' · 路線適性 '+r.roleFit+'%')+'\n參考分不是 MMR 或預測勝率。';
  }
  try{await navigator.clipboard.writeText(text);toast('已複製，可以貼給朋友了。');}catch{const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='poro-teams.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('無法存取剪貼簿，已下載文字檔。');}

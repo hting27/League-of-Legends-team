@@ -42,3 +42,12 @@ body:not([data-section=fun]) .fun-only,body[data-section=fun] .ranked-only,body[
 .poro-friend{display:block;width:48px;height:41px;background-image:url('/poro-friends.png');background-size:700% 300%;background-repeat:no-repeat}
 
 .poro-random{background-image:url('/poro-friends.png');background-size:700% 300%;background-repeat:no-repeat;pointer-events:none}
+
+/* Keep Riot IDs together and use the supplied role-symbol style. */
+.team-player .id-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}
+.lane-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.lane-glyph{display:block;width:30px;height:30px;flex-shrink:0;color:#C8A341}
+.lane-icon b{font-family:Arial,sans-serif;font-size:.75rem;line-height:1.35;font-weight:500}
+
+.brand-poro{display:block;width:43px;height:38px;flex-shrink:0}
+@media(max-width:760px){.brand-poro{width:35px;height:30px}}
