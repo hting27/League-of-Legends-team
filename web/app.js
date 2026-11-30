@@ -1,26 +1,33 @@
 const apiBaseUrl=window.RIFT_CONFIG?.apiBaseUrl??'same-origin';
 function fetchPlayerAPI(route,options){if(!apiBaseUrl)throw Error('自動查詢尚未啟用，請輸入完整 Riot ID，並手動設定牌位。');const base=apiBaseUrl==='same-origin'?location.origin:apiBaseUrl.replace(/\/$/,'');return fetch(base+route,options);}
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let mode='rift',players=[],results=[],option=0,busy=false,epoch=0,editIndex=-1,imageFile=null,previewUrl=null,toastTimer,busyLabel='查詢中…',ocrRunning=false,ocrAliases=new Map(),resolutionState=[],resolutionKey='';
+let mode='rift',funGame='rift',funPlayers=[],rankedPlayers=[],initialMode='rift',players=[],results=[],option=0,busy=false,epoch=0,editIndex=-1,imageFile=null,previewUrl=null,toastTimer,busyLabel='查詢中…',ocrRunning=false,ocrAliases=new Map(),resolutionState=[],resolutionKey='';
 const storageKey='rift-balance-v1';
 function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,5500);}
-function save(){try{localStorage.setItem(storageKey,JSON.stringify({players,region:$('#region').value,mode,roleWeight:$('#roleWeight').value}));}catch{}}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify({players:mode==='fun'?rankedPlayers:players,funPlayers:mode==='fun'?players:funPlayers,region:$('#region').value,mode,funGame,roleWeight:$('#roleWeight').value}));}catch{}}
 function invalidate(){results=[];$('#resultContent').hidden=true;$('#resultEmpty').hidden=false;$('#resultActions').hidden=true;}
 function rankHtml(r){if(!r)return '<span class="hint">尚未取得</span>';if(r.tier==='UNRANKED')return '<span class="hint">未定級</span>';const i=TIERS.indexOf(r.tier);return '<span class="rank tier-'+esc(r.tier)+'">'+esc(TIER_NAMES[i]||r.tier)+(i<7?' '+esc(r.division):'')+'<span class="lp">'+esc(r.lp)+' LP</span></span>';}
 function topRoles(p){return Object.entries(p.roles||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,2);}
+function gameMode(){return mode==='fun'?funGame:mode;}
+function gameName(value=gameMode()){return value==='aram'?'隨機單中':'召喚峽谷';}
 function render(){
  document.body.dataset.strategy=groupingOptions().strategy;
- $('#resultEmptyHint').textContent=mode==='aram'?'輸入至少 2 位玩家，按「確認並分隊」。':'輸入 10 位玩家，按「加入玩家並分隊」。';
+ document.body.dataset.mode=gameMode();document.body.dataset.section=mode;
+ const aram=gameMode()==='aram';
+ $('#resultEmptyHint').textContent=mode==='fun'?(aram?'輸入至少 2 位玩家，按「隨機分隊」。':'輸入 10 位玩家，按「隨機分隊」。'):aram?'輸入至少 2 位玩家，按「確認並分隊」。':'輸入 10 位玩家，按「加入玩家並分隊」。';
  $('#importBtn').disabled=busy||ocrRunning;
- $('#importBtn').textContent=busy?busyLabel:mode==='aram'?'確認並分隊':'加入玩家並分隊';
- $('#region').disabled=busy;$('#roleWeight').disabled=busy;
+ $('#importBtn').textContent=busy?busyLabel:mode==='fun'?'隨機分隊':aram?'確認並分隊':'加入玩家並分隊';
+ $('#region').disabled=busy;$('#roleWeight').disabled=busy;$('#funGame').disabled=busy||ocrRunning;
+ $('#idsLabel').querySelector('span').textContent=mode==='fun'?'每行一位；可貼上名字、Riot ID 或組隊房間訊息':'每行一位；可填名稱、等級＋名稱，或完整 Riot ID';
+ if($('#serviceNotice'))$('#serviceNotice').hidden=mode==='fun'||(typeof apiBaseUrl!=='undefined'&&Boolean(apiBaseUrl));
 }
-async function queryPlayers(indices,{autoGroup=false}={}){if(busy)return;busy=true;busyLabel='查詢牌位…';const run=++epoch,queryMode=mode;invalidate();render();for(const i of indices){if(run!==epoch)break;const p=players[i];if(!p)break;p.loading=true;render();try{const r=await fetchPlayerAPI('/api/player?id='+encodeURIComponent(p.id)+'&region='+encodeURIComponent(p.region||$('#region').value),{signal:AbortSignal.timeout(25000)});const data=await r.json();if(run!==epoch)break;if(!r.ok){p.error=data.error||'查詢失敗';p.url=data.url||p.url;}else{Object.assign(p,data,{manual:false,error:null});}}catch(e){if(run!==epoch)break;p.error=e.name==='TimeoutError'?'查詢逾時，請重新查詢':e.message||'網路連線失敗，請稍後重試';}p.loading=false;render();save();}if(run===epoch){busy=false;render();save();const errors=players.filter(p=>p.error).length;if(autoGroup&&mode===queryMode&&canGenerate()){generate();if(errors)toast('已分隊；'+errors+' 位玩家資料未更新，可修正名單後再確認。');}else{toast(errors?'查詢完成，'+errors+' 位玩家需要核對。可在分隊結果編輯補齊。':'玩家資料查詢完成');}}}
+async function queryPlayers(indices,{autoGroup=false}={}){if(busy||mode==='fun')return;busy=true;busyLabel='查詢牌位…';const run=++epoch,queryMode=mode;invalidate();render();for(const i of indices){if(run!==epoch)break;const p=players[i];if(!p)break;p.loading=true;render();try{const r=await fetchPlayerAPI('/api/player?id='+encodeURIComponent(p.id)+'&region='+encodeURIComponent(p.region||$('#region').value),{signal:AbortSignal.timeout(25000)});const data=await r.json();if(run!==epoch)break;if(!r.ok){p.error=data.error||'查詢失敗';p.url=data.url||p.url;}else{Object.assign(p,data,{manual:false,error:null});}}catch(e){if(run!==epoch)break;p.error=e.name==='TimeoutError'?'查詢逾時，請重新查詢':e.message||'網路連線失敗，請稍後重試';}p.loading=false;render();save();}if(run===epoch){busy=false;render();save();const errors=players.filter(p=>p.error).length;if(autoGroup&&mode===queryMode&&canGenerate()){generate();if(errors)toast('已分隊；'+errors+' 位玩家資料未更新，可修正名單後再確認。');}else{toast(errors?'查詢完成，'+errors+' 位玩家需要核對。可在分隊結果編輯補齊。':'玩家資料查詢完成');}}}
 function renderResolutions(){
  const allMatched=resolutionState.length>0&&resolutionState.every(r=>r.selected);$('#resolutionPanel').hidden=busy||!resolutionState.length;$('#resolutionTitle').hidden=allMatched;$('#resolutionHint').hidden=allMatched;$('#noCandidatesBtn').hidden=busy||!allMatched;$('#noCandidatesBtn').disabled=busy||ocrRunning;$('#importBtn').hidden=!busy&&allMatched;
  $('#resolutionRows').innerHTML=resolutionState.map((r,i)=>r.selected?'':'<div class="resolve-row"><div><b>'+esc(r.name)+'</b><span class="hint">'+(r.level?'截圖 '+r.level+' 級 · ':'')+esc(r.message||'查找中…')+'</span></div><div class="resolve-correction"><label>名稱<input id="resolveName'+i+'" value="'+esc(r.name)+'" '+(busy?'disabled':'')+'></label><label>等級<input id="resolveLevel'+i+'" type="number" min="1" max="99999" value="'+(r.level||'')+'" '+(busy?'disabled':'')+'></label><button type="button" class="secondary" data-retry="'+i+'" '+(busy?'disabled':'')+'>重新查找</button></div>'+(r.candidates?.length?'<label class="sr-only" for="candidate'+i+'">'+esc(r.name)+'的帳號</label><select id="candidate'+i+'" data-candidate="'+i+'" '+(busy?'disabled':'')+'><option value="">請選擇玩家</option>'+r.candidates.map(c=>'<option value="'+esc(c.id)+'" '+(r.selected===c.id?'selected':'')+'>'+esc(c.id)+' · '+c.level+' 級'+(r.level===c.level?'（等級吻合）':'')+'</option>').join('')+'</select>':'')+'<a class="hint source-link" href="'+esc(r.url||'https://op.gg/lol/summoners/search?q='+encodeURIComponent(r.name)+'&region='+$('#region').value)+'" target="_blank" rel="noopener noreferrer">在 OP.GG 核對</a></div>').join('');
 }
 async function searchEntry(entry,region){
+ if(mode==='fun')throw Error('娛樂模式不需要查詢玩家資料。');
  const search=async name=>{const r=await fetchPlayerAPI('/api/search?name='+encodeURIComponent(name)+'&region='+region,{signal:AbortSignal.timeout(25000)});const data=await r.json();if(!r.ok)throw Error(data.error||'搜尋失敗');return data;};
  let data=await search(entry.name);data.matchNames=[entry.name];
  const alternatives=ocrAliases.get(JSON.stringify([entry.name,entry.level]))||[];
@@ -49,8 +56,9 @@ $('#resolutionRows').onchange=e=>{const el=e.target.closest('[data-candidate]');
 $('#importBtn').onclick=async()=>{
  if(busy||ocrRunning)return;let entries;try{entries=parsePlayerEntries($('#ids').value);}catch(e){return toast(e.message);}
  if(!entries.length)return toast('請輸入玩家名稱，或先辨識遊戲大廳截圖。');
- if(mode==='rift'&&entries.length!==10)return toast('召喚峽谷需要 10 位玩家，請檢查完整名單。');
- if(mode==='aram'&&(entries.length<2||entries.length>10))return toast('隨機單中請輸入 2～10 位玩家。');
+ if(gameMode()==='rift'&&entries.length!==10)return toast('召喚峽谷需要 10 位玩家，請檢查完整名單。');
+ if(gameMode()==='aram'&&(entries.length<2||entries.length>10))return toast('隨機單中請輸入 2～10 位玩家。');
+ if(mode==='fun'){players=entries.map(entry=>({id:entry.id||entry.name}));funPlayers=players;resolutionState=[];resolutionKey='';renderResolutions();invalidate();save();render();generate();return;}
  const region=$('#region').value,key=region+':'+$('#ids').value.trim();
  if(key===resolutionKey&&resolutionState.every(r=>r.selected)){useResolvedPlayers();return;}
  const needsLookup=entries.some(r=>!r.id);const previous=key===resolutionKey?resolutionState:[];
@@ -67,26 +75,51 @@ $('#importBtn').onclick=async()=>{
 };
 $('#resultContent').onclick=e=>{const edit=e.target.closest('[data-edit]');if(edit&&!busy)openEdit(Number(edit.dataset.edit));};
 $('#roleWeight').onchange=()=>{invalidate();render();save();};$('#region').onchange=()=>{resolutionState=[];resolutionKey='';renderResolutions();save();};
-function canGenerate(){return !busy&&(mode==='aram'?players.length>=2&&players.length<=10:players.length===10);}
-function groupingOptions(){const value=$('#roleWeight').value;return {mode,strategy:mode==='rift'&&value==='random'?'random':'balanced',roleWeight:value==='random'?300:Number(value)};}
-function modeName(){return mode==='aram'?'隨機單中':'召喚峽谷';}
-function setMode(next){const hadResults=results.length>0;mode=next==='aram'?'aram':'rift';document.body.dataset.mode=mode;
- for(const m of ['rift','aram']){const active=mode===m;$('#'+m+'Mode').classList.toggle('active',active);$('#'+m+'Mode').setAttribute('aria-pressed',String(active));}
- $('#modeTitle').textContent=modeName()+'分組';$('#heroPoroLeft').src=mode==='aram'?'/poro.png':'/poro-snack.png';$('#heroPoroRight').src=mode==='aram'?'/poro-snow.png':'/poro.png';if(!$('#ids').value.trim())$('#ids').value=players.map(p=>p.id).join('\n');invalidate();render();save();
- if(hadResults&&canGenerate()){results=balance(players,groupingOptions());option=0;showResult();}}
-$('#riftMode').onclick=()=>setMode('rift');$('#aramMode').onclick=()=>setMode('aram');
-function generate(){try{results=balance(players,groupingOptions());option=0;showResult();$('#results').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){toast(e.message);}}
+function canGenerate(){return !busy&&(gameMode()==='aram'?players.length>=2&&players.length<=10:players.length===10);}
+function groupingOptions(){const value=$('#roleWeight').value;return {mode:gameMode(),strategy:mode==='fun'||(mode==='rift'&&value==='random')?'random':'balanced',roleWeight:value==='random'?300:Number(value)};}
+function modeName(){return mode==='fun'?'娛樂模式':gameName();}
+function setMode(next){
+ const previous=mode,hadResults=results.length>0,target=['rift','aram','fun'].includes(next)?next:'rift';
+ if(target==='fun'&&previous!=='fun'){if(busy){++epoch;busy=false;}rankedPlayers=players.map(p=>({...p,loading:false}));players=funPlayers;}
+ if(previous==='fun'&&target!=='fun'){funPlayers=players;players=rankedPlayers;}
+ mode=target;resolutionState=[];resolutionKey='';renderResolutions();
+ for(const m of ['rift','aram','fun']){const active=mode===m;$('#'+m+'Mode').classList.toggle('active',active);$('#'+m+'Mode').setAttribute('aria-pressed',String(active));}
+ $('#modeTitle').textContent=mode==='fun'?'娛樂模式分組':gameName()+'分組';
+ $('#heroPoroLeft').src=mode==='fun'?'/poro-snow.png':mode==='aram'?'/poro.png':'/poro-snack.png';$('#heroPoroRight').src=mode==='fun'?'/poro-snack.png':mode==='aram'?'/poro-snow.png':'/poro.png';
+ if(!$('#ids').value.trim())$('#ids').value=players.map(p=>p.id).join('\n');
+ invalidate();render();save();
+ if(hadResults&&canGenerate()&&mode!=='fun'&&previous!=='fun'){results=balance(players,groupingOptions());option=0;showResult();}
+}
+$('#riftMode').onclick=()=>setMode('rift');$('#aramMode').onclick=()=>setMode('aram');$('#funMode').onclick=()=>setMode('fun');
+$('#funGame').onchange=()=>{funGame=$('#funGame').value==='aram'?'aram':'rift';invalidate();render();save();};
+function generate(){try{results=mode==='fun'?[randomTeams(players,{mode:gameMode()})]:balance(players,groupingOptions());option=0;showResult();$('#results').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){toast(e.message);}}
 
-function showResult(){const r=results[option];if(!r)return;$('#resultContent').hidden=false;$('#resultEmpty').hidden=true;$('#resultActions').hidden=false;$('#alternativeBtn').disabled=results.length<2;$('#blueTeamTitle').textContent='藍方隊伍（'+r.blue.length+' 人）';$('#redTeamTitle').textContent='紅方隊伍（'+r.red.length+' 人）';
+function showResult(){const r=results[option];if(!r)return;$('#resultContent').hidden=false;$('#resultEmpty').hidden=true;$('#resultActions').hidden=false;$('#alternativeBtn').disabled=mode!=='fun'&&results.length<2;$('#alternativeBtn').textContent=mode==='fun'?'重新隨機':'其他方案';$('#blueTeamTitle').textContent='藍方隊伍（'+r.blue.length+' 人）';$('#redTeamTitle').textContent='紅方隊伍（'+r.red.length+' 人）';
+ if(r.entertainment){
+  for(const side of ['blue','red'])$('#'+side+'Players').innerHTML=r[side].map((p,i)=>{
+   const tag=p.id.lastIndexOf('#'),name=tag>=0?p.id.slice(0,tag):p.id;
+   const leading=r.mode==='rift'?'<div class="lane-icon"><b>'+ROLE_NAMES[p.assigned]+'</b><small>'+p.assigned+'</small></div>':'<span class="aram-player-number">'+(i+1)+'</span>';
+   return '<div class="team-player">'+leading+'<div class="player-info"><div class="id-name">'+esc(name)+'</div>'+(tag>=0?'<div class="hint">#'+esc(p.id.slice(tag+1))+'</div>':'')+'</div></div>';
+  }).join('');
+  return;
+ }
+
  $('#gapValue').textContent=Math.abs(r.blueScore-r.redScore)+' 分';$('#fitValue').textContent=r.roleFit===null?'':r.roleFit+'%';$('#optionValue').textContent=(option+1)+' / '+results.length;$('#blueAvg').textContent=r.blueScore;$('#redAvg').textContent=r.redScore;
  for(const side of ['blue','red'])$('#'+side+'Players').innerHTML=r[side].map((p,i)=>{const best=bestRank(p);const note=p.error?'查詢失敗 · '+(p.estimated?'分數暫估':'沿用先前資料'):p.manual?(p.estimated?'手動修正 · 分數暫估':'手動修正'):p.source==='DEMO'?'示範資料':p.estimated?'牌位未知 · 分數暫估':r.mode==='aram'?'':topRoles(p)[0]?.[0]===p.assigned?'主路線':Object.keys(p.roles||{}).length?'路線調配':'路線待確認';
  const leading=r.mode==='aram'?'<span class="aram-player-number">'+(i+1)+'</span>':'<div class="lane-icon"><b>'+ROLE_NAMES[p.assigned]+'</b><small>'+p.assigned+'</small></div>';
  return '<div class="team-player">'+leading+'<div class="player-info"><div class="id-name">'+esc(p.id.split('#')[0])+'</div><div class="hint">#'+esc(p.id.split('#')[1])+(note?' · '+note:'')+'</div><button class="edit-btn" data-edit="'+players.findIndex(q=>q.id===p.id&&q.region===p.region)+'" '+(busy?'disabled':'')+'>編輯</button></div><div class="result-rank">'+rankHtml(best?.rank||p.solo||p.flex)+'<div class="hint">'+(best?'採用'+best.queue+' · ':'')+p.score+' 分</div></div></div>';}).join('');}
-$('#alternativeBtn').onclick=()=>{option=(option+1)%results.length;showResult();};$('#swapBtn').onclick=()=>{const r=results[option];[r.blue,r.red]=[r.red,r.blue];[r.blueScore,r.redScore]=[r.redScore,r.blueScore];showResult();};
-$('#copyBtn').onclick=async()=>{const r=results[option];let text='自動分組 · '+modeName()+(r.strategy==='random'?' · 全部隨機':'')+(players.some(p=>p.source==='DEMO')?'（示範資料）':'')+'\n單雙、彈性取高\n';
- for(const side of ['blue','red'])text+='\n'+(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人） · 平均參考分 '+r[side+'Score']+'\n'+r[side].map(p=>(r.mode==='aram'?'':ROLE_NAMES[p.assigned]+'：')+p.id+(p.estimated?'（分數暫估）':'')).join('\n')+'\n';
- text+='\n平均分差 '+Math.abs(r.blueScore-r.redScore)+(r.mode==='aram'?'':' · 路線適性 '+r.roleFit+'%')+'\n參考分不是 MMR 或預測勝率。';
- try{await navigator.clipboard.writeText(text);toast('已複製，可以貼給朋友了。');}catch{const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='poro-teams.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('無法存取剪貼簿，已下載文字檔。');}};
+$('#alternativeBtn').onclick=()=>{if(mode==='fun'){generate();return;}option=(option+1)%results.length;showResult();};$('#swapBtn').onclick=()=>{const r=results[option];[r.blue,r.red]=[r.red,r.blue];[r.blueScore,r.redScore]=[r.redScore,r.blueScore];showResult();};
+$('#copyBtn').onclick=async()=>{const r=results[option];let text;
+ if(r.entertainment){
+  text='自動分組 · 娛樂模式 · '+gameName(r.mode)+'\n';
+  for(const side of ['blue','red'])text+='\n'+(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人）\n'+r[side].map(p=>(r.mode==='rift'?ROLE_NAMES[p.assigned]+'：':'')+p.id).join('\n')+'\n';
+ }else{
+  text='自動分組 · '+modeName()+(r.strategy==='random'?' · 全部隨機':'')+'\n單雙、彈性取高\n';
+  for(const side of ['blue','red'])text+='\n'+(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人） · 平均參考分 '+r[side+'Score']+'\n'+r[side].map(p=>(r.mode==='aram'?'':ROLE_NAMES[p.assigned]+'：')+p.id+(p.estimated?'（分數暫估）':'')).join('\n')+'\n';
+  text+='\n平均分差 '+Math.abs(r.blueScore-r.redScore)+(r.mode==='aram'?'':' · 路線適性 '+r.roleFit+'%')+'\n參考分不是 MMR 或預測勝率。';
+ }
+ try{await navigator.clipboard.writeText(text);toast('已複製，可以貼給朋友了。');}catch{const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='poro-teams.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('無法存取剪貼簿，已下載文字檔。');}
+};
 function openEdit(i){editIndex=i;const p=players[i];$('#editName').textContent=p.id;$('#rankEditors').innerHTML=['solo','flex'].map(k=>{const r=p[k]||{tier:'UNKNOWN',division:4,lp:0};return '<div class="rank-editor"><h3>'+(k==='solo'?'單雙積分':'彈性積分')+'</h3><div><label>牌位<select id="'+k+'Tier"><option value="UNKNOWN">尚未取得</option><option value="UNRANKED">未定級</option>'+TIERS.map((t,j)=>'<option value="'+t+'">'+TIER_NAMES[j]+'</option>').join('')+'</select></label><label>分區<select id="'+k+'Division">'+[1,2,3,4].map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select></label><label>LP<input id="'+k+'LP" type="number" min="0" max="9999" value="'+Number(r.lp||0)+'" required></label></div></div>';}).join('');for(const k of ['solo','flex']){const r=p[k]||{};$('#'+k+'Tier').value=r.tier||'UNKNOWN';$('#'+k+'Division').value=r.division||4;}$('#mainRole').value='';$('#secondRole').value='';$('#editDialog').showModal();}
 $('#editForm').onsubmit=e=>{e.preventDefault();const p=players[editIndex];for(const k of ['solo','flex']){const tier=$('#'+k+'Tier').value;p[k]=tier==='UNKNOWN'?null:{tier,division:Number($('#'+k+'Division').value),lp:Number($('#'+k+'LP').value)};}const main=$('#mainRole').value,second=$('#secondRole').value;if(mode==='rift'&&main)p.roles=second&&second!==main?{[main]:75,[second]:25}:{[main]:100};p.manual=true;p.error=null;invalidate();save();render();$('#editDialog').close();if(canGenerate())generate();toast('已儲存玩家資料並更新分隊。');};
 $('#guideBtn').onclick=()=>$('#guideDialog').showModal();document.querySelectorAll('.close-dialog').forEach(el=>el.onclick=()=>el.closest('dialog').close());document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
@@ -95,6 +128,11 @@ function setImage(file){if(!file||!['image/png','image/jpeg','image/webp'].inclu
 $('#pasteBtn').onclick=async()=>{selectTab(true);try{if(!navigator.clipboard?.read)throw Error('unsupported');const items=await navigator.clipboard.read();for(const item of items){const type=item.types.find(t=>['image/png','image/jpeg','image/webp'].includes(t));if(type){const blob=await item.getType(type);setImage(new File([blob],'clipboard.'+type.split('/')[1],{type}));return;}}toast('剪貼簿裡沒有圖片，請先複製一張截圖。');}catch{$('#pasteArea').focus();toast('請在貼上框按 Ctrl+V，即可直接貼入圖片。');}};
 async function loadOCR(){if(window.Tesseract)return window.Tesseract;await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(Error('OCR 元件下載失敗，請檢查網路後重試'));document.head.append(s);});return window.Tesseract;}
 $('#ocrBtn').onclick=()=>recognizeScreenshot();
-try{const data=JSON.parse(localStorage.getItem(storageKey)||'null');if(data&&Array.isArray(data.players)){players=data.players.filter(p=>p&&typeof p.id==='string'&&parseIds(p.id).length===1).slice(0,10).map(p=>({...p,loading:false}));if([...$('#region').options].some(o=>o.value===data.region))$('#region').value=data.region;if(data.mode==='aram')mode='aram';if(data.roleWeight!==undefined)$('#roleWeight').value=data.roleWeight;}}catch{}setMode(mode);
-
-if(!apiBaseUrl)$('#serviceNotice').hidden=false;
+try{const data=JSON.parse(localStorage.getItem(storageKey)||'null');if(data){
+ if(Array.isArray(data.players))players=data.players.filter(p=>p&&typeof p.id==='string'&&parseIds(p.id).length===1).slice(0,10).map(p=>({...p,loading:false}));
+ if(Array.isArray(data.funPlayers))funPlayers=data.funPlayers.filter(p=>{try{return p&&typeof p.id==='string'&&parsePlayerEntries(p.id).length===1;}catch{return false;}}).slice(0,10).map(p=>({id:p.id}));
+ if([...$('#region').options].some(o=>o.value===data.region))$('#region').value=data.region;
+ if(['rift','aram','fun'].includes(data.mode))initialMode=data.mode;
+ if(data.funGame==='aram')funGame='aram';
+ if(data.roleWeight!==undefined)$('#roleWeight').value=data.roleWeight;
+}}catch{}$('#funGame').value=funGame;setMode(initialMode);

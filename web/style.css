@@ -20,3 +20,5 @@ body[data-mode=aram] .workspace{grid-template-columns:minmax(0,1fr);max-width:68
 .resolve-correction{display:grid;grid-template-columns:minmax(0,1fr) 80px auto;gap:8px;align-items:end;margin:10px 0}.resolve-correction label{font-size:.8125rem;color:var(--muted)}.resolve-correction input{display:block;width:100%;background:#161e28;color:var(--text);border:1px solid #445261;border-radius:5px;padding:9px;font-size:.875rem}.resolve-correction button{padding:9px 12px}@media(max-width:450px){.resolve-correction{grid-template-columns:minmax(0,1fr) 70px}.resolve-correction button{grid-column:1/-1}}
 
 .service-notice{padding:12px 18px;margin-bottom:18px;border:1px solid var(--line);border-radius:6px;background:#22313d;color:#c7dae5;font-size:.875rem}
+
+body:not([data-section=fun]) .fun-only,body[data-section=fun] .ranked-only,body[data-section=fun] .match-stats,body[data-section=fun] .team-avg{display:none!important}.fun-only .settings-grid label{font-size:.875rem}body[data-section=fun] .team-player{min-height:85px}

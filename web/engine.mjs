@@ -102,3 +102,13 @@ export function balance(players, { mode = 'rift', roleWeight = 300, neutral = 12
   }
   return results.sort((a, b) => a.cost - b.cost).slice(0, 10);
 }
+
+export function randomTeams(players,{mode='rift',random=Math.random}={}){
+ const aram=mode==='aram';
+ if(aram?players.length<2||players.length>10:players.length!==10)throw Error(aram?'隨機單中需要 2～10 位玩家才能分組':'召喚峽谷需要剛好 10 位玩家才能分組');
+ const shuffled=players.map(p=>({id:p.id}));
+ for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+ const count=aram?Math.floor(shuffled.length/2):5;
+ const team=ps=>ps.map((p,i)=>({...p,assigned:aram?null:ROLES[i]}));
+ return {mode:aram?'aram':'rift',entertainment:true,strategy:'random',blue:team(shuffled.slice(0,count)),red:team(shuffled.slice(count))};
+}
