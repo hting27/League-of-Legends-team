@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151b23"><meta name="description" content="英雄聯盟自訂對戰分組工具。匯入截圖或 Riot ID，查詢 OP.GG 牌位與路線，自動平衡紅藍方。"><title>自動分組</title><style>:root{color-scheme:dark;--bg:#151b23;--panel:#1d2631;--line:#34404e;--text:#edf1f4;--muted:#a2afbd;--accent:#afdae8;--blue:#96c7f0;--red:#e5a9ad;font-family:Arial,'Microsoft JhengHei','微軟正黑體',sans-serif;font-size:16px}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--text);font-size:1rem;line-height:1.7}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button,a,input,select,textarea{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.08)}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}h2{font-size:1.125rem;font-weight:600}h3{font-size:1rem;font-weight:600}.topbar{max-width:1280px;margin:auto;min-height:84px;padding:0 32px;display:flex;align-items:center;gap:36px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:1.25rem;white-space:nowrap}.brand img{object-fit:contain}.topbar nav{display:flex;align-items:stretch;gap:5px;align-self:stretch}.mode-button{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);padding:0 22px;font-weight:500;font-size:1rem}.mode-button.active{color:var(--accent);border-bottom-color:var(--accent)}.topbar>.quiet{margin-left:auto}.quiet{border:0;background:transparent;color:var(--muted);padding:7px;font-size:.875rem}.quiet:hover{color:var(--text)}main{max-width:1280px;margin:auto;padding:0 32px}.hero{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:240px;padding:30px 10px 28px}.hero-caption{font-size:.8125rem;color:var(--muted);margin-bottom:8px}h1{font-size:2rem;font-weight:700;line-height:1.45;letter-spacing:.02em;margin-bottom:12px}.hero>div>p:not(.hero-caption){font-size:.9375rem;color:#b5c2cf}.hero-tags{display:flex;flex-wrap:wrap;gap:16px;margin-top:17px}.hero-tags span{font-size:.8125rem;color:var(--accent)}.hero-tags span+span:before{content:'·';margin-right:16px;color:#657889}.poro-corner{display:flex;align-items:flex-start;padding-right:30px;position:relative}.poro-corner>span{font-size:.875rem;background:#293846;border:1px solid #486071;border-radius:15px 15px 0 15px;padding:7px 14px;white-space:nowrap;margin-top:17px}.poro-corner img{width:190px;height:auto;object-fit:contain;margin-left:-5px}.workspace{display:grid;grid-template-columns:315px minmax(0,1fr);gap:20px;align-items:start}.panel{border:1px solid var(--line);border-radius:9px;background:var(--panel);overflow:hidden}.import-panel{padding:23px}.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:15px}.import-panel .panel-heading{margin-bottom:21px}.fieldlabel{display:block;font-size:.875rem;font-weight:500;color:#d3dce5;margin:16px 0 8px}.fieldlabel span{font-size:.8125rem;font-weight:400;display:block;color:var(--muted);margin-top:4px}select,input[type=number],textarea{width:100%;background:#161e28;color:var(--text);border:1px solid #445261;border-radius:5px;padding:10px 11px;font-size:.875rem}select{appearance:none;padding-right:33px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23b2c0ce' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}textarea{resize:vertical;min-height:142px;line-height:1.9}textarea::placeholder{color:#8090a1}.tabs{display:flex;margin:19px 0 17px;border-bottom:1px solid var(--line)}.tabs button{flex:1;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:.875rem;padding:10px 3px}.tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}.hint{font-size:.8125rem;color:var(--muted);line-height:1.8}.import-panel .hint{margin:9px 0 15px}.primary,.secondary{border-radius:5px;font-size:.875rem;font-weight:500;padding:10px 17px;white-space:nowrap}.primary{background:var(--accent);color:#182b35;border:1px solid var(--accent)}.secondary{background:#273440;color:#d7e5ee;border:1px solid #485867}.wide{width:100%}.or{display:flex;align-items:center;gap:12px;margin:18px 0;font-size:.8125rem;color:var(--muted)}.or:before,.or:after{content:'';height:1px;background:var(--line);flex:1}.source-note{border-top:1px solid var(--line);margin-top:23px;padding-top:17px;font-size:.8125rem;color:var(--muted);line-height:1.9}.source-note>span{display:none}.roster-panel>.panel-heading{padding:21px 22px 17px}.roster-panel .panel-heading .hint{margin-top:5px}.counter{display:inline-block;color:var(--accent);background:#2b3b49;border-radius:5px;font-size:.875rem;font-weight:500;padding:1px 9px;vertical-align:middle;margin-left:7px}.roster-actions{display:flex;gap:5px;white-space:nowrap}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:.875rem}th{font-size:.8125rem;color:#b2bfcc;font-weight:400;background:#18212c;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 12px}td{padding:13px 12px;border-bottom:1px solid #35435288}th:first-child,td:first-child{padding-left:22px}.player-id{display:flex;align-items:center;gap:10px}.avatar{width:32px;height:34px;border-radius:5px;background:#344556;color:#d0e0ef;display:grid;place-items:center;flex-shrink:0;font-size:.875rem}.id-name{font-size:.875rem;font-weight:500;max-width:165px;overflow:hidden;text-overflow:ellipsis}.id-tag{font-size:.75rem;color:#9aaabd;margin-top:2px}.player-id .hint{font-size:.75rem}.rank{font-size:.875rem;color:#d0dbe8}.lp{display:block;font-size:.75rem;color:#a0afc0;margin-top:2px}.rank-used{display:inline-block;font-size:.75rem;color:var(--accent);margin-top:3px;border-bottom:1px solid #678695}.tier-EMERALD{color:#91d2b3}.tier-DIAMOND{color:#b5c9ff}.tier-MASTER,.tier-GRANDMASTER,.tier-CHALLENGER{color:#dab6ed}.tier-GOLD,.tier-PLATINUM{color:#e3d09a}.role-badges{display:flex;gap:4px}.badge{font-size:.75rem;background:#2c3b4b;padding:3px 6px;border-radius:4px;color:#c5d4e1}.badge small{font-size:.75rem;margin-left:4px;color:#9cb0c3}.edit-btn,.delete-btn{background:transparent;border:0;font-size:.8125rem;color:#bbcbd9;padding:5px}.delete-btn{font-size:1.125rem;color:#92a3b4}.error-text{color:#f0b4a7;display:inline-block;max-width:180px;white-space:normal}.loading{color:var(--accent)}.empty-roster{text-align:center;padding:50px 20px 52px;color:#c3d0dc}.empty-roster p{font-size:.875rem;color:var(--muted);margin-top:9px;line-height:1.9}.balance-settings{background:#1a232d;padding:20px 22px;border-top:1px solid var(--line)}.settings-title{margin-bottom:13px}.settings-title h3{font-size:.9375rem}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}.rank-rule{font-size:.875rem}.rank-rule>span{display:block;color:var(--muted);font-size:.8125rem}.rank-rule>b{font-weight:500;display:block;color:#dce8f1;margin:3px 0}.rank-rule>p{font-size:.75rem;color:var(--muted)}.settings-grid label{font-size:.875rem;display:block;margin-bottom:7px;color:#c2d0de}.mode-note{font-size:.875rem;color:var(--muted)}.generate-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:18px;padding-top:17px}.generate-row p{font-size:.8125rem;color:#acbbca}.results{margin-top:36px}.results-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.results-heading h2{font-size:1.375rem}.results-heading .hint{margin-top:4px}.results-heading button{margin-left:6px}.result-empty{border:1px dashed #4b5968;border-radius:8px;display:flex;justify-content:space-around;align-items:center;padding:28px 22px;background:#1a222c}.result-empty>span{color:var(--blue);font-size:1rem}.result-empty>span:last-child{color:var(--red)}.result-empty div{text-align:center}.result-empty b{color:#a2b0bf;font-size:1.375rem;font-weight:500}.result-empty p{font-size:.875rem;color:var(--muted);margin-top:5px}.match-stats{display:flex;align-items:center;gap:35px;padding:17px 23px;margin-bottom:19px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}.match-stats>div{min-width:90px}.match-stats span{display:block;font-size:.8125rem;color:var(--muted)}.match-stats strong{display:block;font-size:1.5rem;color:var(--accent);font-weight:500}.match-stats p{font-size:.75rem;color:var(--muted);margin-left:auto;padding-left:20px;border-left:1px solid var(--line)}.teams{display:grid;grid-template-columns:1fr 1fr;gap:22px;position:relative}.team{border:1px solid #54718c;background:var(--panel);border-radius:8px;overflow:hidden}.team.red{border-color:#89626c}.team-heading{display:flex;align-items:center;justify-content:space-between;padding:19px 22px;background:#283a4b;border-bottom:1px solid #4a637b}.red .team-heading{background:#403039;border-bottom-color:#71505b}.team-heading>div>span{font-size:.75rem;color:var(--blue)}.red .team-heading>div>span{color:var(--red)}.team-heading h3{font-size:1.25rem;margin-top:2px}.team-avg{text-align:right}.team-avg small{display:block;color:#b5c4d2;font-size:.75rem}.team-avg b{display:block;font-size:1.5rem;font-weight:500;color:#d9e7f4}.team-player{display:flex;align-items:center;gap:13px;padding:17px 20px;border-bottom:1px solid #39475588}.team-player:last-child{border:0}.lane-icon{width:61px;flex-shrink:0;color:#bbd1e6}.lane-icon b{font-size:.875rem;font-weight:500}.lane-icon small{display:block;font-size:.75rem;color:#98aec3}.red .lane-icon{color:#e4b8c1}.team-player .player-info{flex:1;min-width:0}.team-player .id-name{max-width:none;overflow-wrap:anywhere}.result-rank{text-align:right;flex-shrink:0}.result-rank .hint{font-size:.75rem}.aram-player-number{width:25px;flex-shrink:0;color:#8398aa;font-size:.8125rem}.vs-badge{display:none}.team-player .hint{font-size:.75rem}.upload{border:1px dashed #526779;background:#19232e;border-radius:6px;display:flex;align-items:center;flex-direction:column;gap:5px;padding:16px 7px;cursor:pointer}.upload strong{font-size:.875rem;font-weight:400}.upload>span{font-size:.75rem;color:var(--muted)}.paste-area{min-height:90px;display:block;text-align:center;padding:20px 13px;background:#14232d;border:1px dashed #769cb1;border-radius:6px;color:#b8dce9;font-size:.875rem;margin-bottom:10px;white-space:normal;outline-offset:3px}.paste-area:empty:before{content:attr(data-placeholder);pointer-events:none}.paste-area:focus{border-color:#d3ebf4;background:#1e303d}.paste-area+#pasteBtn{margin-bottom:0}#imagePreview{width:100%;max-height:160px;object-fit:contain;margin-top:12px}footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:.75rem;color:#93a5b5}.footer-poro{display:flex;align-items:center;gap:10px;font-size:.8125rem;color:#b0c0cf}.footer-poro img{object-fit:contain}#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:20;background:#304555;border:1px solid #6c91a6;box-shadow:0 8px 20px #0004;padding:12px 21px;border-radius:7px;font-size:.875rem;max-width:92vw;color:#e0eff8}dialog{background:#202c38;color:var(--text);border:1px solid #516475;width:min(560px,92vw);border-radius:9px;max-height:90vh;overflow:auto;padding:26px}dialog::backdrop{background:#080e15bb}.dialog-title{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:16px}#editName{color:var(--accent);margin-bottom:8px}.rank-editor{margin-top:20px}.rank-editor>div{display:grid;grid-template-columns:1.4fr .7fr .8fr;gap:9px;margin-top:8px}.rank-editor label{font-size:.8125rem;color:var(--muted)}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:23px}.guide{font-size:.875rem;line-height:1.9;padding-left:21px}.guide li{margin-bottom:17px;padding-left:5px}.guide p{color:#afc0cf;margin-top:5px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}[hidden]{display:none!important}body[data-mode=aram] .rift-only,body[data-mode=rift] .aram-only{display:none!important}body[data-mode=aram] .settings-grid{grid-template-columns:1fr 1.1fr}body[data-mode=aram] .match-stats{gap:45px}@media(max-width:1050px){main{padding:0 24px}.topbar{padding:0 24px}.workspace{grid-template-columns:285px minmax(0,1fr);gap:16px}.import-panel{padding:19px}.hero{padding-left:0;padding-right:0}.poro-corner{padding-right:0}.poro-corner img{width:158px}.poro-corner>span{font-size:.8125rem;padding:6px 10px}.settings-grid{grid-template-columns:1fr;gap:17px}.match-stats p{display:none}.team-player{padding:16px 14px;gap:10px}.lane-icon{width:48px}.lane-icon small{font-size:.6875rem}.team-heading{padding:17px}.results-heading button{font-size:.8125rem;padding:9px 12px}}@media(max-width:760px){.topbar{min-height:112px;gap:12px;flex-wrap:wrap;padding:13px 20px 0}.brand{font-size:1.125rem}.brand img{width:35px;height:30px}.topbar nav{order:3;width:100%;min-height:45px;justify-content:center}.mode-button{flex:1;padding:8px 15px;font-size:.9375rem}.topbar>.quiet{font-size:.8125rem}.hero{min-height:210px;padding:24px 0;gap:12px}.hero-caption{font-size:.75rem}h1{font-size:1.625rem;margin-bottom:8px}.hero>div>p:not(.hero-caption){font-size:.875rem;max-width:260px}.hero-tags{gap:8px;margin-top:12px}.hero-tags span{font-size:.75rem}.hero-tags span+span:before{margin-right:8px}.poro-corner>span{display:none}.poro-corner img{width:112px;margin:0}.workspace{grid-template-columns:1fr}.import-panel{padding:21px}.roster-panel>.panel-heading{padding:19px 17px}.roster-panel .panel-heading .hint{max-width:250px}.roster-actions{gap:0}.roster-actions .quiet{font-size:.75rem;padding:6px}.counter{margin-left:4px}.balance-settings{padding:19px 17px}.settings-grid{grid-template-columns:1fr 1fr;gap:15px}.rank-rule b{font-size:.8125rem}.settings-grid label{font-size:.8125rem}.settings-grid select{font-size:.8125rem}.rank-rule p{font-size:.75rem}.generate-row p{max-width:190px}.results-heading{align-items:flex-start;flex-direction:column;gap:12px}.results-heading button{margin-left:0;margin-right:5px}.result-empty{padding:26px 13px}.result-empty p{font-size:.8125rem;max-width:210px}.teams{grid-template-columns:1fr;gap:19px}.team-player{padding:17px 20px;gap:13px}.lane-icon{width:61px}.lane-icon small{font-size:.75rem}.match-stats{gap:24px;justify-content:space-between;padding:17px}.match-stats>div{min-width:0}.match-stats span{font-size:.75rem}.match-stats strong{font-size:1.375rem}.empty-roster{padding:38px 20px}footer{align-items:flex-start;flex-direction:column;gap:8px}th:first-child,td:first-child{padding-left:17px}.id-name{max-width:140px}.source-note{margin-top:19px}.primary,.secondary{padding:10px 14px}.result-rank .hint{font-size:.75rem}}@media(max-width:400px){main{padding:0 15px}.topbar{padding-left:15px;padding-right:15px}.hero{gap:8px}.poro-corner img{width:80px}.hero-tags{display:block}.hero-tags span+span{display:block}.hero-tags span+span:before{display:none}.settings-grid,body[data-mode=aram] .settings-grid{grid-template-columns:1fr}.generate-row{flex-direction:column;align-items:stretch}.generate-row p{max-width:none}.lane-icon{width:46px}.team-player{padding:15px 13px;gap:9px}.team-player .id-name{font-size:.8125rem}.team-player .hint{font-size:.75rem}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.hero{min-height:160px;padding:22px 0}.hero h1{margin:0}.poro-corner img{width:140px}@media(max-width:760px){.hero{min-height:130px}.poro-corner img{width:100px}}
+body[data-strategy=random] .rank-rule{display:none}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;min-height:160px;padding:20px 18px}.hero-title{text-align:center}.hero h1{margin:0;text-align:center}.hero-poro{display:block;width:112px;height:112px;object-fit:contain;pointer-events:none}.hero-poro.left{justify-self:start}.hero-poro.right{justify-self:end}.empty-poro{display:block;width:80px;height:80px;object-fit:contain;margin:0 auto 12px}@media(max-width:760px){.hero{gap:10px;min-height:130px;padding:20px 0}.hero-poro{width:64px;height:72px}.hero h1{font-size:1.625rem}}@media(max-width:400px){.hero-poro{width:56px;height:64px}.hero h1{font-size:1.5rem}}
+
+body[data-mode=aram] .workspace{grid-template-columns:minmax(0,1fr);max-width:680px;margin-inline:auto}
+
+/* Grouping settings appear above player entry in one panel. */
+.workspace{grid-template-columns:minmax(0,1fr);gap:0;align-items:stretch;max-width:1000px;margin-inline:auto}.workspace>.balance-settings{position:relative;border-top:0;border-bottom:1px solid var(--line);padding:26px}.workspace>.import-panel{min-width:0;padding:26px}.workspace .settings-grid{grid-template-columns:1fr 1fr;gap:24px;align-items:center}.workspace .settings-title{margin-bottom:24px;padding-right:80px}.workspace .rank-rule{border:0;padding:0}.settings-poro{position:absolute;right:24px;top:12px;display:block;width:60px;height:60px;object-fit:contain;margin:0}.workspace #importBtn{margin-top:12px}.team-player .edit-btn{padding:0;margin-top:4px}.workspace .settings-grid .rank-rule{font-size:.875rem}.workspace .rank-rule>span,.workspace .rank-rule>p{font-size:.875rem}
+@media(max-width:580px){.workspace{grid-template-columns:minmax(0,1fr)}.workspace>.balance-settings{border-right:0;border-bottom:1px solid var(--line);padding:21px}.workspace>.import-panel{padding:21px}.workspace .settings-grid{grid-template-columns:1fr 1fr;gap:18px}.workspace .rank-rule{border-top:0;padding-top:0}.settings-poro{display:none}.workspace .settings-title{margin-bottom:18px}}
+@media(max-width:400px){.workspace .settings-grid{grid-template-columns:1fr}}
+
+/* Keep the remaining lane preference compact after removing rank copy. */
+.workspace .settings-grid{grid-template-columns:minmax(0,1fr);max-width:460px}
+
+#cropCanvas{display:block;width:100%;height:auto;max-height:none;border:1px solid var(--line);border-radius:5px;cursor:crosshair;touch-action:none;margin-top:8px}#cropTools .hint{margin:10px 0 0}#ocrBtn{margin-top:10px}.resolution-panel{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}.resolve-row{padding:14px 0;border-bottom:1px solid var(--line)}.resolve-row b{font-size:.875rem;overflow-wrap:anywhere}.resolve-row .hint{display:block;margin:2px 0 8px!important}.resolve-row select{font-size:.875rem}.resolve-row .source-link{margin:7px 0 0!important;text-decoration:underline;color:var(--accent)}
+
+.resolve-correction{display:grid;grid-template-columns:minmax(0,1fr) 80px auto;gap:8px;align-items:end;margin:10px 0}.resolve-correction label{font-size:.8125rem;color:var(--muted)}.resolve-correction input{display:block;width:100%;background:#161e28;color:var(--text);border:1px solid #445261;border-radius:5px;padding:9px;font-size:.875rem}.resolve-correction button{padding:9px 12px}@media(max-width:450px){.resolve-correction{grid-template-columns:minmax(0,1fr) 70px}.resolve-correction button{grid-column:1/-1}}
+
+.service-notice{padding:12px 18px;margin-bottom:18px;border:1px solid var(--line);border-radius:6px;background:#22313d;color:#c7dae5;font-size:.875rem}
+</style></head>
+<body data-mode="rift"><header class="topbar"><a class="brand" href="./" aria-label="自動分組首頁"><img src="./assets/poro.png" alt="" width="43" height="38">自動分組</a><nav aria-label="遊戲模式"><button id="riftMode" class="mode-button active" aria-pressed="true">召喚峽谷</button><button id="aramMode" class="mode-button" aria-pressed="false">隨機單中</button></nav><button id="guideBtn" class="quiet">使用說明</button></header>
+<main><section class="hero"><img id="heroPoroLeft" class="hero-poro left" src="./assets/poro-snack.png" alt="" width="112" height="112"><div class="hero-title"><h1 id="modeTitle">召喚峽谷分組</h1></div><img id="heroPoroRight" class="hero-poro right" src="./assets/poro.png" alt="" width="112" height="112"></section>
+<div id="serviceNotice" class="service-notice" role="status" hidden>自動查詢尚未啟用。可輸入完整 Riot ID，分隊後從「編輯」設定牌位。</div><section id="lobby" class="workspace panel"><aside class="balance-settings rift-only"><div class="settings-title"><h2>怎麼分？</h2></div><div class="settings-grid"><div class="rift-only"><label for="roleWeight">路線配對</label><select id="roleWeight"><option value="300">兼顧實力與常玩路線</option><option value="700">優先常玩路線</option><option value="0">優先隊伍實力</option><option value="random">全部隨機</option></select></div><p class="aram-only mode-note">隨機單中只按牌位平衡兩隊，不安排上路、打野或其他位置。</p></div><img class="settings-poro" src="./assets/poro-snack.png" alt="" width="132" height="132"></aside><aside class="import-panel"><div class="panel-heading"><h2>加入玩家</h2></div><label class="fieldlabel" for="region">伺服器</label><select id="region"><option value="tw">TW 台灣／香港／澳門</option><option value="kr">KR 韓國</option><option value="jp">JP 日本</option><option value="na">NA 北美</option><option value="euw">EUW 西歐</option><option value="eune">EUNE 北歐與東歐</option><option value="oce">OCE 大洋洲</option><option value="vn">VN 越南</option><option value="sg">SG 新加坡</option><option value="ph">PH 菲律賓</option><option value="th">TH 泰國</option><option value="br">BR 巴西</option><option value="lan">LAN 拉丁美洲北</option><option value="las">LAS 拉丁美洲南</option><option value="tr">TR 土耳其</option><option value="ru">RU 俄羅斯</option><option value="me">ME 中東</option></select><div class="tabs" role="tablist" aria-label="匯入方式"><button id="textTab" class="active" role="tab" aria-selected="true">輸入 Riot ID</button><button id="imageTab" role="tab" aria-selected="false">貼上／上傳截圖</button></div><div id="imageInput" hidden><div id="pasteArea" class="paste-area" contenteditable="true" role="textbox" aria-label="貼上截圖" tabindex="0" data-placeholder="點這裡，按 Ctrl+V 貼上截圖"></div><button id="pasteBtn" class="secondary wide">貼上剪貼簿圖片</button><label class="upload" id="dropzone"><strong>或拖曳圖片／點此選檔</strong><span>PNG、JPG、WebP，最大 10 MB</span><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><label class="fieldlabel" for="ocrLayout">截圖類型</label><select id="ocrLayout"><option value="lobby">遊戲大廳：左右各五人</option><option value="text">完整 Riot ID 名單</option></select><div id="cropTools" hidden><p class="hint">可在圖片上拖曳，框選左右兩隊名單。</p><canvas id="cropCanvas" aria-label="框選截圖中的兩隊名單"></canvas><button id="resetCrop" class="quiet" type="button">使用整張圖片</button></div><img id="imagePreview" alt="上傳的玩家截圖" hidden><button id="ocrBtn" class="secondary wide" disabled>辨識名字與等級</button></div><label for="ids" class="fieldlabel" id="idsLabel">玩家名單 <span>每行一位；可填名稱、等級＋名稱，或完整 Riot ID</span></label><textarea id="ids" spellcheck="false" placeholder="超負荷#5169&#10;冠緯同學#tw2&#10;西門夜說#1234"></textarea><section id="resolutionPanel" class="resolution-panel" hidden><h3 id="resolutionTitle">核對玩家</h3><p id="resolutionHint" class="hint">同名且同等級只有一位時直接帶入；其餘請選擇帳號。名稱辨識有誤，可修改上方名單後重試。</p><div id="resolutionRows"></div><button id="noCandidatesBtn" type="button" class="primary wide" hidden>皆無候選，直接分組</button></section><button id="importBtn" class="primary wide">加入玩家並分隊</button></aside></section>
+<section id="results" class="results"><div class="results-heading"><div><h2>分隊結果</h2></div><div id="resultActions" hidden><button id="alternativeBtn" class="secondary">其他方案</button><button id="swapBtn" class="secondary">交換紅藍方</button><button id="copyBtn" class="primary">複製分組</button></div></div><div id="resultEmpty" class="result-empty"><span>藍方</span><div><b>VS</b><p id="resultEmptyHint">輸入 10 位玩家，按「加入玩家並分隊」。</p></div><span>紅方</span></div><div id="resultContent" hidden><div class="match-stats"><div><span>隊伍平均分差</span><strong id="gapValue"></strong></div><div class="rift-only"><span>路線適性</span><strong id="fitValue"></strong></div><div><span>分組方案</span><strong id="optionValue"></strong></div><p>以兩種積分較高者換算分數，未定級者暫用房間平均值。<br>參考分不是隱藏 MMR 或勝率預測。</p></div><div class="teams"><article class="team blue"><div class="team-heading"><div><span>藍方</span><h3 id="blueTeamTitle">藍方隊伍</h3></div><div class="team-avg"><small>平均參考分</small><b id="blueAvg"></b></div></div><div id="bluePlayers"></div></article><div class="vs-badge">VS</div><article class="team red"><div class="team-heading"><div><span>紅方</span><h3 id="redTeamTitle">紅方隊伍</h3></div><div class="team-avg"><small>平均參考分</small><b id="redAvg"></b></div></div><div id="redPlayers"></div></article></div></div></section>
+<footer><div class="footer-poro"><img src="./assets/poro-snack.png" alt="" width="48" height="41"><span>分好隊，就去玩吧。</span></div><span>玩家自製工具，非 Riot Games 或 OP.GG 官方產品。</span></footer></main><div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="editDialog"><form id="editForm"><div class="dialog-title"><h2>編輯玩家資料</h2><button type="button" class="quiet close-dialog" aria-label="關閉">✕</button></div><p id="editName"></p><p class="hint">手動更改的欄位會標示「手動修正」。重新查詢會以最新來源資料覆蓋。</p><div id="rankEditors"></div><div class="rift-only"><label class="fieldlabel" for="mainRole">偏好主路線</label><select id="mainRole"><option value="">保留來源路線比例</option><option value="TOP">上路 TOP</option><option value="JUNGLE">打野 JUNGLE</option><option value="MID">中路 MID</option><option value="ADC">下路 ADC</option><option value="SUPPORT">輔助 SUPPORT</option></select><label class="fieldlabel" for="secondRole">次選路線</label><select id="secondRole"><option value="">無次選</option><option value="TOP">上路</option><option value="JUNGLE">打野</option><option value="MID">中路</option><option value="ADC">下路</option><option value="SUPPORT">輔助</option></select></div><div class="dialog-actions"><button type="button" class="secondary close-dialog">取消</button><button class="primary" type="submit">儲存資料</button></div></form></dialog>
+<dialog id="guideDialog"><div class="dialog-title"><h2>怎麼使用</h2><button class="quiet close-dialog" aria-label="關閉">✕</button></div><ol class="guide"><li><b>匯入玩家</b><p>先選模式及伺服器，貼上完整玩家名單，可使用「名稱#標籤」、名稱，或「等級 名稱」。修改名單後可再次按下確認按鈕重新分隊。也可按 Ctrl+V 貼上截圖，再辨識文字；遊戲大廳會逐列讀取名字與等級，再搜尋 OP.GG 帳號。找出唯一同名同等級帳號就直接帶入；多個吻合結果請選擇候選，沒有同等級時以唯一同名帳號為候選依據。</p></li><li><b>核對牌位與常玩路線</b><p>自動查詢 OP.GG 單雙／彈性牌位、LP 與本季路線比例。查詢完成即分隊；結果中的「編輯」可手動補齊資料。</p></li><li><b>選擇偏好，產生分組</b><p>單雙與彈性積分取較高者，尋找隊伍牌位最接近的組合。召喚峽谷需 10 人，按「加入玩家並分隊」後直接查詢並安排五路；隨機單中支援 2～10 人，按「確認並分隊」後會自動查詢並顯示分隊結果；奇數時兩隊相差一人，只比較牌位、不分路線。召喚峽谷另可選「全部隨機」，隨機分配紅藍方與五路，不按牌位或路線偏好挑選隊伍。</p></li></ol><p class="hint">牌位換算：每大階 400 分，每小階 100 分，再加 LP；大師以上加實際 LP。未定級使用房間已知玩家平均值暫估，不代表實際實力。資料保存在此瀏覽器；再次送出會以輸入框中的完整名單取代原名單。</p></dialog>
+<script src="./config.js"></script><script type="module">const ROLES = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'];
+const ROLE_NAMES = { TOP: '上路', JUNGLE: '打野', MID: '中路', ADC: '下路', SUPPORT: '輔助' };
+const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
+const TIER_NAMES = ['鐵牌', '銅牌', '銀牌', '金牌', '白金', '翡翠', '鑽石', '大師', '宗師', '菁英'];
+function parseIds(text) {
+  const out = [], seen = new Set();
+  for (const line of text.normalize('NFKC').split(/[\n,，;；]+/)) {
+    const m = line.trim().match(/^(.{1,40}?)\s*#\s*([\p{L}\p{N}]{2,8})$/u);
+    if (!m) continue;
+    const id = m[1].trim() + '#' + m[2], key = id.toLowerCase();
+    if (!seen.has(key)) { out.push(id); seen.add(key); }
+  }
+  return out;
+}
+function rankScore(rank) {
+  if (!rank || rank.tier === 'UNRANKED') return null;
+  const t = TIERS.indexOf(rank.tier);
+  if (t < 0) return null;
+  return t * 400 + (t < 7 ? (4 - Number(rank.division || 4)) * 100 : 0) + Number(rank.lp || 0);
+}
+function bestRank(p) {
+  const a = rankScore(p.solo), b = rankScore(p.flex);
+  if (a === null && b === null) return null;
+  return b !== null && (a === null || b > a) ? { rank: p.flex, queue: '彈性' } : { rank: p.solo, queue: '單雙' };
+}
+function playerScore(p) { return rankScore(bestRank(p)?.rank); }
+function balance(players, { mode = 'rift', roleWeight = 300, neutral = 1200, strategy = 'balanced', random = Math.random } = {}) {
+  const aram = mode === 'aram';
+  if (aram ? players.length < 2 || players.length > 10 : players.length !== 10) {
+    throw Error(aram ? '隨機單中需要 2～10 位玩家才能分組' : '需要剛好 10 位玩家才能分組');
+  }
+  const rated = players.map(playerScore).filter(v => v !== null);
+  const fallback = rated.length ? rated.reduce((a, b) => a + b, 0) / rated.length : neutral;
+  const scores = players.map(p => playerScore(p) ?? fallback);
+  if (aram) {
+    const count = players.length, blueCount = Math.floor(count / 2), options = [];
+    const team = indices => [...indices].sort((a, b) => scores[b] - scores[a]).map(i => ({ ...players[i], assigned: null, score: Math.round(scores[i]), estimated: playerScore(players[i]) === null }));
+    function choose(start, selected) {
+      if (selected.length === blueCount) {
+        // Equal-size mirrored teams are the same option; odd-size teams have no such duplicate.
+        if (count % 2 === 0 && !selected.includes(0)) return;
+        const remaining = players.map((_, i) => i).filter(i => !selected.includes(i));
+        const a = selected.reduce((sum, i) => sum + scores[i], 0), b = remaining.reduce((sum, i) => sum + scores[i], 0);
+        options.push({ mode: 'aram', blue: team(selected), red: team(remaining), diff: Math.round(Math.abs(a - b)), blueScore: Math.round(a / selected.length), redScore: Math.round(b / remaining.length), cost: Math.abs(a - b), roleFit: null });
+        return;
+      }
+      for (let i = start; i <= count - (blueCount - selected.length); i++) choose(i + 1, [...selected, i]);
+    }
+    choose(0, []);
+    return options.sort((a, b) => a.cost - b.cost).slice(0, 10);
+  }
+  if (!aram && strategy === 'random') {
+    const results = [], seen = new Set();
+    for (let attempt = 0; attempt < 100 && results.length < 10; attempt++) {
+      const indices = players.map((_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      const key = indices.join(',');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const team = ids => ids.map((i, j) => ({ ...players[i], assigned: ROLES[j], score: Math.round(scores[i]), estimated: playerScore(players[i]) === null }));
+      const blue = team(indices.slice(0, 5)), red = team(indices.slice(5));
+      const a = indices.slice(0, 5).reduce((sum, i) => sum + scores[i], 0);
+      const b = indices.slice(5).reduce((sum, i) => sum + scores[i], 0);
+      const suitability = [...blue, ...red].reduce((sum, p) => {
+        const values = Object.values(p.roles || {}), max = values.length ? Math.max(...values) : 0;
+        return sum + (max ? (p.roles[p.assigned] || 0) / max : 1);
+      }, 0);
+      results.push({ mode: 'rift', strategy: 'random', blue, red, diff: Math.round(Math.abs(a - b)), blueScore: Math.round(a / 5), redScore: Math.round(b / 5), cost: null, roleFit: Math.round(suitability * 10) });
+    }
+    return results;
+  }
+  const assignments = new Map();
+  function fit(indices) {
+    if (aram) return { cost: 0, indices: [...indices].sort((a, b) => scores[b] - scores[a]) };
+    const key = indices.join(',');
+    if (assignments.has(key)) return assignments.get(key);
+    let best = { cost: Infinity };
+    function visit(left, assigned, cost) {
+      const role = ROLES[assigned.length];
+      if (!role) { if (cost < best.cost) best = { cost, indices: assigned }; return; }
+      for (const i of left) {
+        const shares = players[i].roles || {}, values = Object.values(shares);
+        const max = values.length ? Math.max(...values) : 0;
+        const loss = max ? 1 - (shares[role] || 0) / max : 0;
+        visit(left.filter(x => x !== i), [...assigned, i], cost + loss);
+      }
+    }
+    visit(indices, [], 0); assignments.set(key, best); return best;
+  }
+  const makeTeam = indices => indices.map((i, j) => ({ ...players[i], assigned: aram ? null : ROLES[j], score: Math.round(scores[i]), estimated: playerScore(players[i]) === null }));
+  const results = [];
+  for (let mask = 1; mask < 1024; mask += 2) {
+    const a = [], b = [];
+    for (let i = 0; i < 10; i++) ((mask >> i) & 1 ? a : b).push(i);
+    if (a.length !== 5) continue;
+    const fa = fit(a), fb = fit(b);
+    const sa = a.reduce((s, i) => s + scores[i], 0), sb = b.reduce((s, i) => s + scores[i], 0), diff = Math.abs(sa - sb);
+    results.push({ mode: aram ? 'aram' : 'rift', blue: makeTeam(fa.indices), red: makeTeam(fb.indices), diff: Math.round(diff), blueScore: Math.round(sa / 5), redScore: Math.round(sb / 5), cost: diff + (aram ? 0 : roleWeight * (fa.cost + fb.cost)), roleFit: aram ? null : Math.round((1 - (fa.cost + fb.cost) / 10) * 100) });
+  }
+  return results.sort((a, b) => a.cost - b.cost).slice(0, 10);
+}
+
+// Find the five lobby row separators before cropping names and levels.
+// This works on image pixels only; no player names or sample coordinates are stored.
+function locateLobby(pixels,width,height,channels=4){
+ const lines=[];
+ for(let y=1;y<height-1;y++){
+  const xs=[];
+  for(let x=0;x<width;x++){
+   const i=(y*width+x)*channels,p=i-width*channels,n=i+width*channels;
+   const v=(pixels[i]+pixels[i+1]+pixels[i+2])/3;
+   if(v<28||v>120||Math.max(pixels[i],pixels[i+1],pixels[i+2])-Math.min(pixels[i],pixels[i+1],pixels[i+2])>13)continue;
+   if(v-(pixels[p]+pixels[p+1]+pixels[p+2])/3>3&&v-(pixels[n]+pixels[n+1]+pixels[n+2])/3>3)xs.push(x);
+  }
+  if(xs.length>width*.2)lines.push({y,xs});
+ }
+ lines.sort((a,b)=>b.xs.length-a.xs.length);lines.splice(80);lines.sort((a,b)=>a.y-b.y);
+ let best=null;
+ for(const a of lines)for(const b of lines){
+  if(b.y<=a.y)continue;
+  const step=(b.y-a.y)/4;if(step<12||step>height/4||a.y-step<0)continue;
+  const hits=Array.from({length:5},(_,i)=>lines.find(l=>Math.abs(l.y-a.y-i*step)<=Math.max(1,step*.035))).filter(Boolean);
+  if(hits.length<4)continue;
+  const score=hits.reduce((n,l)=>n+l.xs.length,0);
+  if(!best||score>best.score)best={score,hits,step,first:a.y-step/2};
+ }
+ if(!best)return null;
+ const counts=new Uint8Array(width);for(const l of best.hits)for(const x of l.xs)counts[x]++;
+ let left=0,right=width-1;while(left<width&&counts[left]<best.hits.length*.6)left++;while(right>left&&counts[right]<best.hits.length*.6)right--;
+ if(right-left<width*.4)return null;
+ return {x:left,y:Math.max(0,best.first-best.step/2),width:right-left+1,height:best.step*5,first:best.first,step:best.step};
+}
+function lobbyCells(pixels,width,height,layout,channels=4){
+ const out=[],teamWidth=layout.width/2;
+ for(let team=0;team<2;team++){
+  const left=layout.x+team*teamWidth,scores=[];
+  for(let x=Math.floor(left+teamWidth*.04);x<left+teamWidth*.2;x++){
+   let score=0;
+   for(let row=0;row<5;row++)for(let dy=-Math.floor(layout.step*.16);dy<=layout.step*.16;dy++){
+    const y=Math.round(layout.first+row*layout.step+dy),i=(y*width+x)*channels;
+    if(y>=0&&y<height)score+=Math.max(pixels[i],pixels[i+1],pixels[i+2])-Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+   }
+   scores.push({x,score});
+  }
+  const peak=scores.reduce((a,b)=>b.score>a.score?b:a,{x:left+teamWidth*.11,score:0});
+  const near=scores.filter(s=>s.score>peak.score*.45);
+  const icon=near.length?(near[0].x+near[near.length-1].x)/2:peak.x;
+  for(let row=0;row<5;row++){
+   const cy=layout.first+row*layout.step;
+   const box=(x,w)=>({x:Math.max(0,Math.floor(x)),y:Math.max(0,Math.floor(cy-layout.step*.26)),width:Math.max(1,Math.floor(w)),height:Math.max(12,Math.ceil(layout.step*.54))});
+   const nameLeft=icon+layout.step*.47,nameRight=left+teamWidth*.56;
+   out.push({team:team+1,row:row+1,name:box(nameLeft,nameRight-nameLeft),level:box(left+teamWidth*.008,icon-layout.step*.21-left-teamWidth*.008)});
+  }
+ }
+ return out;
+}
+function cleanLobbyName(text){
+ return text.normalize('NFKC').replace(/[\r\n]+/g,' ').replace(/(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,'').replace(/(?<=[\u3400-\u9fff])\s+(?=[\p{L}\p{N}])/gu,'').replace(/(?<=[0-9])\s+(?=[\u3400-\u9fff])/g,'').replace(/\s+/g,' ').trim().replace(/^[|｜]+|[|｜]+$/g,'').trim();
+}
+function parsePlayerEntries(text){
+ const active=new Map();
+ for(const line of text.normalize('NFKC').split(/[\n,，;；]+/)){
+  const raw=line.trim();if(!raw)continue;
+  const event=raw.match(/^(.*?)\s*(進入|離開)組隊房間[。.!！]?$/u);
+  const s=event?event[1].trim():raw;if(!s)continue;
+  const full=s.match(/^(.{1,40}?)\s*#\s*([\p{L}\p{N}]{2,8})$/u);
+  const pair=s.match(/^(\d{1,5})\s+(.{1,40})$/);
+  const name=full?full[1].trim():pair?pair[2].trim():s;
+  if(!name||name.length>40||(!full&&s.includes('#')))throw Error('請檢查這一行的名稱或 #標籤：'+raw);
+  const id=full?name+'#'+full[2]:null,key=(id||name).toLowerCase()+(!id&&pair?':'+pair[1]:'');
+  if(event?.[2]==='離開'){active.delete(key);continue;}
+  active.set(key,{name,id,level:pair?Number(pair[1]):null});
+ }
+ return [...active.values()];
+}
+function chooseCandidate(candidates,name,level,{complete=true}={}){
+ const normalize=s=>s.normalize('NFKC').replace(/\s+/g,'').toLowerCase();
+ const names=(Array.isArray(name)?name:[name]).map(normalize);const exact=candidates.filter(c=>names.includes(normalize(c.name)));
+ if(!complete)return {selected:null,reason:'more'};
+ const sameLevel=level?exact.filter(c=>c.level===Number(level)):[];
+ if(sameLevel.length===1)return {selected:sameLevel[0].id,reason:'level'};
+ if(sameLevel.length>1)return {selected:null,reason:'ambiguous'};
+ if(exact.length===1)return {selected:exact[0].id,reason:'name'};
+ return {selected:null,reason:exact.length?'ambiguous':'none'};
+}
+
+const apiBaseUrl=window.RIFT_CONFIG?.apiBaseUrl??'same-origin';
+function fetchPlayerAPI(route,options){if(!apiBaseUrl)throw Error('自動查詢尚未啟用，請輸入完整 Riot ID，並手動設定牌位。');const base=apiBaseUrl==='same-origin'?location.origin:apiBaseUrl.replace(/\/$/,'');return fetch(base+route,options);}
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode='rift',players=[],results=[],option=0,busy=false,epoch=0,editIndex=-1,imageFile=null,previewUrl=null,toastTimer,busyLabel='查詢中…',ocrRunning=false,ocrAliases=new Map(),resolutionState=[],resolutionKey='';
+const storageKey='rift-balance-v1';
+function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,5500);}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify({players,region:$('#region').value,mode,roleWeight:$('#roleWeight').value}));}catch{}}
+function invalidate(){results=[];$('#resultContent').hidden=true;$('#resultEmpty').hidden=false;$('#resultActions').hidden=true;}
+function rankHtml(r){if(!r)return '<span class="hint">尚未取得</span>';if(r.tier==='UNRANKED')return '<span class="hint">未定級</span>';const i=TIERS.indexOf(r.tier);return '<span class="rank tier-'+esc(r.tier)+'">'+esc(TIER_NAMES[i]||r.tier)+(i<7?' '+esc(r.division):'')+'<span class="lp">'+esc(r.lp)+' LP</span></span>';}
+function topRoles(p){return Object.entries(p.roles||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,2);}
+function render(){
+ document.body.dataset.strategy=groupingOptions().strategy;
+ $('#resultEmptyHint').textContent=mode==='aram'?'輸入至少 2 位玩家，按「確認並分隊」。':'輸入 10 位玩家，按「加入玩家並分隊」。';
+ $('#importBtn').disabled=busy||ocrRunning;
+ $('#importBtn').textContent=busy?busyLabel:mode==='aram'?'確認並分隊':'加入玩家並分隊';
+ $('#region').disabled=busy;$('#roleWeight').disabled=busy;
+}
+async function queryPlayers(indices,{autoGroup=false}={}){if(busy)return;busy=true;busyLabel='查詢牌位…';const run=++epoch,queryMode=mode;invalidate();render();for(const i of indices){if(run!==epoch)break;const p=players[i];if(!p)break;p.loading=true;render();try{const r=await fetchPlayerAPI('/api/player?id='+encodeURIComponent(p.id)+'&region='+encodeURIComponent(p.region||$('#region').value),{signal:AbortSignal.timeout(25000)});const data=await r.json();if(run!==epoch)break;if(!r.ok){p.error=data.error||'查詢失敗';p.url=data.url||p.url;}else{Object.assign(p,data,{manual:false,error:null});}}catch(e){if(run!==epoch)break;p.error=e.name==='TimeoutError'?'查詢逾時，請重新查詢':e.message||'網路連線失敗，請稍後重試';}p.loading=false;render();save();}if(run===epoch){busy=false;render();save();const errors=players.filter(p=>p.error).length;if(autoGroup&&mode===queryMode&&canGenerate()){generate();if(errors)toast('已分隊；'+errors+' 位玩家資料未更新，可修正名單後再確認。');}else{toast(errors?'查詢完成，'+errors+' 位玩家需要核對。可在分隊結果編輯補齊。':'玩家資料查詢完成');}}}
+function renderResolutions(){
+ const allMatched=resolutionState.length>0&&resolutionState.every(r=>r.selected);$('#resolutionPanel').hidden=busy||!resolutionState.length;$('#resolutionTitle').hidden=allMatched;$('#resolutionHint').hidden=allMatched;$('#noCandidatesBtn').hidden=busy||!allMatched;$('#noCandidatesBtn').disabled=busy||ocrRunning;$('#importBtn').hidden=!busy&&allMatched;
+ $('#resolutionRows').innerHTML=resolutionState.map((r,i)=>r.selected?'':'<div class="resolve-row"><div><b>'+esc(r.name)+'</b><span class="hint">'+(r.level?'截圖 '+r.level+' 級 · ':'')+esc(r.message||'查找中…')+'</span></div><div class="resolve-correction"><label>名稱<input id="resolveName'+i+'" value="'+esc(r.name)+'" '+(busy?'disabled':'')+'></label><label>等級<input id="resolveLevel'+i+'" type="number" min="1" max="99999" value="'+(r.level||'')+'" '+(busy?'disabled':'')+'></label><button type="button" class="secondary" data-retry="'+i+'" '+(busy?'disabled':'')+'>重新查找</button></div>'+(r.candidates?.length?'<label class="sr-only" for="candidate'+i+'">'+esc(r.name)+'的帳號</label><select id="candidate'+i+'" data-candidate="'+i+'" '+(busy?'disabled':'')+'><option value="">請選擇玩家</option>'+r.candidates.map(c=>'<option value="'+esc(c.id)+'" '+(r.selected===c.id?'selected':'')+'>'+esc(c.id)+' · '+c.level+' 級'+(r.level===c.level?'（等級吻合）':'')+'</option>').join('')+'</select>':'')+'<a class="hint source-link" href="'+esc(r.url||'https://op.gg/lol/summoners/search?q='+encodeURIComponent(r.name)+'&region='+$('#region').value)+'" target="_blank" rel="noopener noreferrer">在 OP.GG 核對</a></div>').join('');
+}
+async function searchEntry(entry,region){
+ const search=async name=>{const r=await fetchPlayerAPI('/api/search?name='+encodeURIComponent(name)+'&region='+region,{signal:AbortSignal.timeout(25000)});const data=await r.json();if(!r.ok)throw Error(data.error||'搜尋失敗');return data;};
+ let data=await search(entry.name);data.matchNames=[entry.name];
+ const alternatives=ocrAliases.get(JSON.stringify([entry.name,entry.level]))||[];
+ for(const name of alternatives){
+  if(data.candidates.some(c=>data.matchNames.some(n=>c.name.replace(/\s/g,'').toLowerCase()===n.replace(/\s/g,'').toLowerCase())))break;
+  if(name===entry.name)continue;
+  const extra=await search(name);data={...data,candidates:[...new Map([...data.candidates,...extra.candidates].map(c=>[c.id,c])).values()],hasMore:data.hasMore||extra.hasMore,matchNames:[...data.matchNames,name]};
+ }
+
+ return data;
+}
+function useResolvedPlayers(){
+ if(busy||ocrRunning||!resolutionState.length||resolutionState.some(r=>!r.selected))return;
+ if(resolutionKey!==$('#region').value+':'+$('#ids').value.trim())return;
+ const ids=resolutionState.map(r=>r.selected);if(mode==='rift'&&ids.length!==10)return toast('召喚峽谷需要 10 位玩家，請修改名單。');
+ if(new Set(ids.map(id=>id.toLowerCase())).size!==ids.length)return toast('有兩列對應到同一位玩家，請修改名單再試。');
+ const region=$('#region').value,existing=new Map(players.filter(p=>p.region===region&&p.source!=='DEMO').map(p=>[p.id.toLowerCase(),p]));
+ players=ids.map(id=>({...existing.get(id.toLowerCase()),id,region,roles:existing.get(id.toLowerCase())?.roles||{}}));
+ $('#ids').value=ids.join('\n');$('#resolutionPanel').hidden=true;resolutionState=[];resolutionKey='';renderResolutions();
+ invalidate();save();render();queryPlayers(players.map((_,i)=>i),{autoGroup:true});
+}
+$('#noCandidatesBtn').onclick=useResolvedPlayers;
+$('#ids').oninput=()=>{if(!busy){resolutionState=[];resolutionKey='';renderResolutions();}};
+$('#resolutionRows').onclick=e=>{const retry=e.target.closest('[data-retry]');if(!retry||busy||ocrRunning)return;const i=Number(retry.dataset.retry),r=resolutionState[i];r.name=$('#resolveName'+i).value.trim();r.level=Number($('#resolveLevel'+i).value)||null;r.selected=null;r.candidates=[];$('#ids').value=resolutionState.map(p=>p.selected||(p.level?p.level+' ':'')+p.name).join('\n');resolutionKey=$('#region').value+':'+$('#ids').value.trim();$('#importBtn').onclick();};
+$('#resolutionRows').onchange=e=>{const el=e.target.closest('[data-candidate]');if(!el||busy)return;resolutionState[Number(el.dataset.candidate)].selected=el.value;useResolvedPlayers();};
+$('#importBtn').onclick=async()=>{
+ if(busy||ocrRunning)return;let entries;try{entries=parsePlayerEntries($('#ids').value);}catch(e){return toast(e.message);}
+ if(!entries.length)return toast('請輸入玩家名稱，或先辨識遊戲大廳截圖。');
+ if(mode==='rift'&&entries.length!==10)return toast('召喚峽谷需要 10 位玩家，請檢查完整名單。');
+ if(mode==='aram'&&(entries.length<2||entries.length>10))return toast('隨機單中請輸入 2～10 位玩家。');
+ const region=$('#region').value,key=region+':'+$('#ids').value.trim();
+ if(key===resolutionKey&&resolutionState.every(r=>r.selected)){useResolvedPlayers();return;}
+ const needsLookup=entries.some(r=>!r.id);const previous=key===resolutionKey?resolutionState:[];
+ resolutionKey=key;resolutionState=entries.map((r,i)=>previous[i]?.selected?previous[i]:{...r,selected:r.id,candidates:[],message:r.id?'完整 Riot ID':'查找中…'});
+ busy=true;busyLabel='查找玩家…';const run=++epoch,startMode=mode;invalidate();render();renderResolutions();
+ for(const entry of resolutionState){
+  if(entry.selected)continue;
+  try{const data=await searchEntry(entry,region);if(run!==epoch)return;entry.candidates=data.candidates;entry.url=data.url;const choice=chooseCandidate(data.candidates,data.matchNames||[entry.name],entry.level,{complete:!data.hasMore});entry.selected=choice.selected;entry.message=choice.reason==='level'?'同名、同等級吻合':choice.reason==='name'?'唯一同名帳號'+(entry.level?'，目前 '+data.candidates.find(c=>c.id===choice.selected).level+' 級':''):choice.reason==='more'?'候選較多，請到 OP.GG 核對':data.candidates.length?'請選擇正確帳號':'找不到玩家，請修正名稱或填入 #標籤';}catch(e){entry.message=e.message||'搜尋失敗，請重試';}
+  renderResolutions();
+ }
+ if(run!==epoch)return;busy=false;render();renderResolutions();
+ if(startMode!==mode)return toast('玩家查找完成，請在目前模式再次確認。');
+ if(resolutionState.every(r=>r.selected)){if(needsLookup){renderResolutions();toast('全員已自動配對，可直接分組。');}else useResolvedPlayers();}else toast('有玩家需要核對，選完帳號後會直接分隊。');
+};
+$('#resultContent').onclick=e=>{const edit=e.target.closest('[data-edit]');if(edit&&!busy)openEdit(Number(edit.dataset.edit));};
+$('#roleWeight').onchange=()=>{invalidate();render();save();};$('#region').onchange=()=>{resolutionState=[];resolutionKey='';renderResolutions();save();};
+function canGenerate(){return !busy&&(mode==='aram'?players.length>=2&&players.length<=10:players.length===10);}
+function groupingOptions(){const value=$('#roleWeight').value;return {mode,strategy:mode==='rift'&&value==='random'?'random':'balanced',roleWeight:value==='random'?300:Number(value)};}
+function modeName(){return mode==='aram'?'隨機單中':'召喚峽谷';}
+function setMode(next){const hadResults=results.length>0;mode=next==='aram'?'aram':'rift';document.body.dataset.mode=mode;
+ for(const m of ['rift','aram']){const active=mode===m;$('#'+m+'Mode').classList.toggle('active',active);$('#'+m+'Mode').setAttribute('aria-pressed',String(active));}
+ $('#modeTitle').textContent=modeName()+'分組';$('#heroPoroLeft').src=mode==='aram'?'./assets/poro.png':'./assets/poro-snack.png';$('#heroPoroRight').src=mode==='aram'?'./assets/poro-snow.png':'./assets/poro.png';if(!$('#ids').value.trim())$('#ids').value=players.map(p=>p.id).join('\n');invalidate();render();save();
+ if(hadResults&&canGenerate()){results=balance(players,groupingOptions());option=0;showResult();}}
+$('#riftMode').onclick=()=>setMode('rift');$('#aramMode').onclick=()=>setMode('aram');
+function generate(){try{results=balance(players,groupingOptions());option=0;showResult();$('#results').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){toast(e.message);}}
+
+function showResult(){const r=results[option];if(!r)return;$('#resultContent').hidden=false;$('#resultEmpty').hidden=true;$('#resultActions').hidden=false;$('#alternativeBtn').disabled=results.length<2;$('#blueTeamTitle').textContent='藍方隊伍（'+r.blue.length+' 人）';$('#redTeamTitle').textContent='紅方隊伍（'+r.red.length+' 人）';
+ $('#gapValue').textContent=Math.abs(r.blueScore-r.redScore)+' 分';$('#fitValue').textContent=r.roleFit===null?'':r.roleFit+'%';$('#optionValue').textContent=(option+1)+' / '+results.length;$('#blueAvg').textContent=r.blueScore;$('#redAvg').textContent=r.redScore;
+ for(const side of ['blue','red'])$('#'+side+'Players').innerHTML=r[side].map((p,i)=>{const best=bestRank(p);const note=p.error?'查詢失敗 · '+(p.estimated?'分數暫估':'沿用先前資料'):p.manual?(p.estimated?'手動修正 · 分數暫估':'手動修正'):p.source==='DEMO'?'示範資料':p.estimated?'牌位未知 · 分數暫估':r.mode==='aram'?'':topRoles(p)[0]?.[0]===p.assigned?'主路線':Object.keys(p.roles||{}).length?'路線調配':'路線待確認';
+ const leading=r.mode==='aram'?'<span class="aram-player-number">'+(i+1)+'</span>':'<div class="lane-icon"><b>'+ROLE_NAMES[p.assigned]+'</b><small>'+p.assigned+'</small></div>';
+ return '<div class="team-player">'+leading+'<div class="player-info"><div class="id-name">'+esc(p.id.split('#')[0])+'</div><div class="hint">#'+esc(p.id.split('#')[1])+(note?' · '+note:'')+'</div><button class="edit-btn" data-edit="'+players.findIndex(q=>q.id===p.id&&q.region===p.region)+'" '+(busy?'disabled':'')+'>編輯</button></div><div class="result-rank">'+rankHtml(best?.rank||p.solo||p.flex)+'<div class="hint">'+(best?'採用'+best.queue+' · ':'')+p.score+' 分</div></div></div>';}).join('');}
+$('#alternativeBtn').onclick=()=>{option=(option+1)%results.length;showResult();};$('#swapBtn').onclick=()=>{const r=results[option];[r.blue,r.red]=[r.red,r.blue];[r.blueScore,r.redScore]=[r.redScore,r.blueScore];showResult();};
+$('#copyBtn').onclick=async()=>{const r=results[option];let text='自動分組 · '+modeName()+(r.strategy==='random'?' · 全部隨機':'')+(players.some(p=>p.source==='DEMO')?'（示範資料）':'')+'\n單雙、彈性取高\n';
+ for(const side of ['blue','red'])text+='\n'+(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人） · 平均參考分 '+r[side+'Score']+'\n'+r[side].map(p=>(r.mode==='aram'?'':ROLE_NAMES[p.assigned]+'：')+p.id+(p.estimated?'（分數暫估）':'')).join('\n')+'\n';
+ text+='\n平均分差 '+Math.abs(r.blueScore-r.redScore)+(r.mode==='aram'?'':' · 路線適性 '+r.roleFit+'%')+'\n參考分不是 MMR 或預測勝率。';
+ try{await navigator.clipboard.writeText(text);toast('已複製，可以貼給朋友了。');}catch{const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='poro-teams.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('無法存取剪貼簿，已下載文字檔。');}};
+function openEdit(i){editIndex=i;const p=players[i];$('#editName').textContent=p.id;$('#rankEditors').innerHTML=['solo','flex'].map(k=>{const r=p[k]||{tier:'UNKNOWN',division:4,lp:0};return '<div class="rank-editor"><h3>'+(k==='solo'?'單雙積分':'彈性積分')+'</h3><div><label>牌位<select id="'+k+'Tier"><option value="UNKNOWN">尚未取得</option><option value="UNRANKED">未定級</option>'+TIERS.map((t,j)=>'<option value="'+t+'">'+TIER_NAMES[j]+'</option>').join('')+'</select></label><label>分區<select id="'+k+'Division">'+[1,2,3,4].map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select></label><label>LP<input id="'+k+'LP" type="number" min="0" max="9999" value="'+Number(r.lp||0)+'" required></label></div></div>';}).join('');for(const k of ['solo','flex']){const r=p[k]||{};$('#'+k+'Tier').value=r.tier||'UNKNOWN';$('#'+k+'Division').value=r.division||4;}$('#mainRole').value='';$('#secondRole').value='';$('#editDialog').showModal();}
+$('#editForm').onsubmit=e=>{e.preventDefault();const p=players[editIndex];for(const k of ['solo','flex']){const tier=$('#'+k+'Tier').value;p[k]=tier==='UNKNOWN'?null:{tier,division:Number($('#'+k+'Division').value),lp:Number($('#'+k+'LP').value)};}const main=$('#mainRole').value,second=$('#secondRole').value;if(mode==='rift'&&main)p.roles=second&&second!==main?{[main]:75,[second]:25}:{[main]:100};p.manual=true;p.error=null;invalidate();save();render();$('#editDialog').close();if(canGenerate())generate();toast('已儲存玩家資料並更新分隊。');};
+$('#guideBtn').onclick=()=>$('#guideDialog').showModal();document.querySelectorAll('.close-dialog').forEach(el=>el.onclick=()=>el.closest('dialog').close());document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
+function selectTab(image){$('#imageInput').hidden=!image;$('#textTab').classList.toggle('active',!image);$('#imageTab').classList.toggle('active',image);$('#textTab').setAttribute('aria-selected',String(!image));$('#imageTab').setAttribute('aria-selected',String(image));$('#idsLabel').firstChild.textContent=image?(mode==='aram'?'辨識結果':'辨識結果（請核對後再匯入）'):'玩家名單 ';}$('#textTab').onclick=()=>selectTab(false);$('#imageTab').onclick=()=>selectTab(true);
+function setImage(file){if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type))return toast('請選擇 PNG、JPG 或 WebP 圖片。');if(file.size>10*1024*1024)return toast('截圖請小於 10 MB。');if(ocrRunning)return toast('截圖正在辨識，請稍候。');imageFile=file;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);$('#imagePreview').src=previewUrl;$('#imagePreview').hidden=true;prepareScreenshot(file);$('#pasteArea').textContent='';selectTab(true);}$('#file').onchange=e=>setImage(e.target.files[0]);$('#dropzone').ondragover=e=>{e.preventDefault();};$('#dropzone').ondrop=e=>{e.preventDefault();setImage(e.dataTransfer.files[0]);};document.addEventListener('paste',e=>{const files=[...(e.clipboardData?.files||[])];for(const item of e.clipboardData?.items||[]){if(item.type.startsWith('image/')){const f=item.getAsFile();if(f)files.push(f);}}const f=files.find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();setImage(f);}else if(e.target===$('#pasteArea')){e.preventDefault();toast('剪貼簿裡沒有圖片，請先複製一張截圖。');}});
+$('#pasteBtn').onclick=async()=>{selectTab(true);try{if(!navigator.clipboard?.read)throw Error('unsupported');const items=await navigator.clipboard.read();for(const item of items){const type=item.types.find(t=>['image/png','image/jpeg','image/webp'].includes(t));if(type){const blob=await item.getType(type);setImage(new File([blob],'clipboard.'+type.split('/')[1],{type}));return;}}toast('剪貼簿裡沒有圖片，請先複製一張截圖。');}catch{$('#pasteArea').focus();toast('請在貼上框按 Ctrl+V，即可直接貼入圖片。');}};
+async function loadOCR(){if(window.Tesseract)return window.Tesseract;await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(Error('OCR 元件下載失敗，請檢查網路後重試'));document.head.append(s);});return window.Tesseract;}
+$('#ocrBtn').onclick=()=>recognizeScreenshot();
+try{const data=JSON.parse(localStorage.getItem(storageKey)||'null');if(data&&Array.isArray(data.players)){players=data.players.filter(p=>p&&typeof p.id==='string'&&parseIds(p.id).length===1).slice(0,10).map(p=>({...p,loading:false}));if([...$('#region').options].some(o=>o.value===data.region))$('#region').value=data.region;if(data.mode==='aram')mode='aram';if(data.roleWeight!==undefined)$('#roleWeight').value=data.roleWeight;}}catch{}setMode(mode);
+
+if(!apiBaseUrl)$('#serviceNotice').hidden=false;
+
+let screenshotSource=null,screenshotCrop=null,screenshotLayout=null,cropStart=null,imageRevision=0;
+function createCanvas(width,height){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(width));c.height=Math.max(1,Math.round(height));return c;}
+async function prepareScreenshot(file){
+ const revision=++imageRevision;$('#ocrBtn').disabled=true;screenshotSource=null;$('#cropTools').hidden=true;
+ try{
+  const bitmap=await createImageBitmap(file);if(revision!==imageRevision){bitmap.close();return;}
+  const scale=Math.min(1,3000/bitmap.width,2200/bitmap.height);
+  screenshotSource=createCanvas(bitmap.width*scale,bitmap.height*scale);screenshotSource.getContext('2d').drawImage(bitmap,0,0,screenshotSource.width,screenshotSource.height);bitmap.close();
+  screenshotCrop=null;ocrAliases.clear();const pixels=screenshotSource.getContext('2d').getImageData(0,0,screenshotSource.width,screenshotSource.height);
+  screenshotLayout=locateLobby(pixels.data,pixels.width,pixels.height);$('#cropTools').hidden=false;drawCropPreview();$('#ocrBtn').disabled=false;
+ }catch{toast('圖片無法讀取，請重新貼上或選檔。');}
+}
+function drawCropPreview(){
+ if(!screenshotSource)return;const c=$('#cropCanvas'),scale=Math.min(1,1000/screenshotSource.width);c.width=Math.round(screenshotSource.width*scale);c.height=Math.round(screenshotSource.height*scale);
+ const g=c.getContext('2d');g.drawImage(screenshotSource,0,0,c.width,c.height);const r=screenshotCrop||screenshotLayout;
+ if(r){g.strokeStyle='#afdae8';g.lineWidth=2;g.strokeRect(r.x*scale,r.y*scale,r.width*scale,r.height*scale);}
+}
+function cropPoint(e){const c=$('#cropCanvas'),r=c.getBoundingClientRect();return{x:Math.max(0,Math.min(screenshotSource.width,(e.clientX-r.left)/r.width*screenshotSource.width)),y:Math.max(0,Math.min(screenshotSource.height,(e.clientY-r.top)/r.height*screenshotSource.height))};}
+$('#cropCanvas').onpointerdown=e=>{if(!screenshotSource||ocrRunning)return;cropStart=cropPoint(e);e.target.setPointerCapture(e.pointerId);};
+$('#cropCanvas').onpointermove=e=>{if(!cropStart)return;const p=cropPoint(e);screenshotCrop={x:Math.min(p.x,cropStart.x),y:Math.min(p.y,cropStart.y),width:Math.abs(p.x-cropStart.x),height:Math.abs(p.y-cropStart.y)};drawCropPreview();};
+$('#cropCanvas').onpointerup=e=>{if(!cropStart)return;const p=cropPoint(e);screenshotCrop={x:Math.min(p.x,cropStart.x),y:Math.min(p.y,cropStart.y),width:Math.abs(p.x-cropStart.x),height:Math.abs(p.y-cropStart.y)};cropStart=null;if(screenshotCrop.width<50||screenshotCrop.height<30)screenshotCrop=null;drawCropPreview();};
+$('#cropCanvas').onpointercancel=()=>{cropStart=null;};
+$('#resetCrop').onclick=()=>{if(ocrRunning)return;screenshotCrop=null;drawCropPreview();};
+function ocrCell(source,box,{digits=false,size=125}={}){
+ const c=createCanvas(box.width,box.height),g=c.getContext('2d');g.drawImage(source,box.x,box.y,box.width,box.height,0,0,c.width,c.height);
+ const image=g.getImageData(0,0,c.width,c.height),p=image.data,hist=new Uint32Array(256);let yellowFirst=c.width,yellowCount=0;
+ for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+  const i=(y*c.width+x)*4,v=Math.round((p[i]+p[i+1]+p[i+2])/3);hist[v]++;
+  if(!digits&&p[i]>95&&p[i+1]>65&&p[i+2]<p[i+1]*.6&&p[i]>p[i+2]*1.6){yellowFirst=Math.min(yellowFirst,x);yellowCount++;}
+ }
+ let low=0,high=255,n=0;for(let i=0;i<256;i++){n+=hist[i];if(n>c.width*c.height*.01){low=i;break;}}n=0;for(let i=255;i>=0;i--){n+=hist[i];if(n>c.width*c.height*.01){high=i;break;}}
+ for(let i=0;i<p.length;i+=4){const v=(p[i]+p[i+1]+p[i+2])/3;const out=Math.max(0,Math.min(255,255-(v-low)*255/Math.max(30,high-low)));p[i]=p[i+1]=p[i+2]=out;p[i+3]=255;}g.putImageData(image,0,0);
+ // The host crown is gray; gold name pixels begin after it.
+ const left=!digits&&yellowCount>20?Math.max(0,yellowFirst-2):0,scale=size/c.height;
+ const out=createCanvas((c.width-left)*scale+40,size+40),ctx=out.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,out.width,out.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(c,left,0,c.width-left,c.height,20,20,(c.width-left)*scale,size);return out;
+}
+async function recognizeScreenshot(){
+ if(!screenshotSource||ocrRunning||busy)return;
+ ocrRunning=true;renderResolutions();const btn=$('#ocrBtn'),revision=imageRevision;btn.disabled=true;$('#importBtn').disabled=true;$('#ocrLayout').disabled=true;$('#resetCrop').disabled=true;
+ let worker,secondary;
+ try{
+  btn.textContent='正在載入中英文辨識…';const ocr=await loadOCR();worker=await ocr.createWorker('chi_tra+eng',1);
+  let source=screenshotSource;
+  if(screenshotCrop){const r=screenshotCrop;source=createCanvas(r.width,r.height);source.getContext('2d').drawImage(screenshotSource,r.x,r.y,r.width,r.height,0,0,source.width,source.height);}
+  if($('#ocrLayout').value==='text'){
+   await worker.setParameters({tessedit_pageseg_mode:'6'});const {data}=await worker.recognize(source);$('#ids').value=data.text.normalize('NFKC').trim();toast('辨識完成，請核對玩家名單後分隊。');return;
+  }
+  const pixels=source.getContext('2d').getImageData(0,0,source.width,source.height);
+  let layout=locateLobby(pixels.data,pixels.width,pixels.height);
+  if(!layout&&screenshotCrop)layout={x:0,y:0,width:source.width,height:source.height,first:source.height/10,step:source.height/5};
+  if(!layout)throw Error('未找到左右兩隊名單，請在圖片上框選兩隊的五列玩家，再辨識。');
+  const cells=lobbyCells(pixels.data,pixels.width,pixels.height,layout),rows=[];
+  for(let i=0;i<cells.length;i++){
+   const cell=cells[i];btn.textContent='辨識玩家 '+(i+1)+' / '+cells.length;
+   await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});
+   const crop=ocrCell(source,cell.name,{size:100}),first=(await worker.recognize(crop)).data;let name=cleanLobbyName(first.text),variants=[name];const alternate=(await worker.recognize(ocrCell(source,cell.name,{size:125}))).data;variants.push(cleanLobbyName(alternate.text));
+   if(first.confidence<72){
+    if(!secondary)secondary=await ocr.createWorker('chi_tra',1);
+    await secondary.setParameters({tessedit_pageseg_mode:'7'});const second=(await secondary.recognize(crop)).data;
+    variants.push(cleanLobbyName(second.text));if(second.confidence>first.confidence)name=cleanLobbyName(second.text);
+   }
+   await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789'});
+   const levelText=(await worker.recognize(ocrCell(source,cell.level,{digits:true}))).data.text.replace(/\D/g,''),level=Number(levelText);
+   const validLevel=level>0&&level<100000?level:null;ocrAliases.set(JSON.stringify([name,validLevel]),[...new Set(variants)].filter(v=>v&&v.length<=40).slice(0,3));rows.push({name,level:validLevel,team:cell.team,row:cell.row});
+  }
+  if(revision!==imageRevision)return;
+  $('#ids').value=rows.map(r=>(r.level?r.level+' ':'')+(r.name||'請填寫隊伍'+r.team+'第'+r.row+'位名字')).join('\n');
+  resolutionState=[];resolutionKey='';renderResolutions();
+  toast('已逐列辨識 '+rows.length+' 位玩家，核對名字後按分隊；不需要自行補 #標籤。');
+ }catch(e){toast(e.message||'截圖辨識失敗，請框選名單或改用文字輸入。');}
+ finally{await Promise.allSettled([worker?.terminate(),secondary?.terminate()]);ocrRunning=false;btn.disabled=false;$('#ocrLayout').disabled=false;$('#resetCrop').disabled=false;btn.textContent='重新辨識名字與等級';render();}
+}
+</script></body></html>

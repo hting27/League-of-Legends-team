@@ -1,0 +1,9 @@
+name = "league-of-legends-team-api"
+main = "dist/server/index.js"
+compatibility_date = "2025-04-01"
+
+[build]
+command = "node scripts/build.mjs"
+
+[vars]
+ALLOWED_ORIGINS = "https://hting27.github.io"
