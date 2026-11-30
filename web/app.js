@@ -6,7 +6,7 @@ const storageKey='rift-balance-v1';
 function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,5500);}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify({players:mode==='fun'?rankedPlayers:players,funPlayers:mode==='fun'?players:funPlayers,region:$('#region').value,mode,funGame,roleWeight:$('#roleWeight').value}));}catch{}}
 function invalidate(){results=[];$('#resultContent').hidden=true;$('#resultEmpty').hidden=false;$('#resultActions').hidden=true;}
-function rankHtml(r){if(!r)return '<span class="hint">尚未取得</span>';if(r.tier==='UNRANKED')return '<span class="hint">未定級</span>';const i=TIERS.indexOf(r.tier);return '<span class="rank tier-'+esc(r.tier)+'">'+esc(TIER_NAMES[i]||r.tier)+(i<7?' '+esc(r.division):'')+'<span class="lp">'+esc(r.lp)+' LP</span></span>';}
+function rankHtml(r){if(!r)return '<span class="hint">尚未取得</span>';if(r.tier==='UNRANKED')return '<span class="hint">未定級</span>';const i=TIERS.indexOf(r.tier);return '<span class="rank tier-'+esc(r.tier)+'">'+esc(TIER_NAMES[i]||r.tier)+(i<7?' '+esc(r.division):'')+' <span class="lp">'+esc(r.lp)+' LP</span></span>';}
 function topRoles(p){return Object.entries(p.roles||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,2);}
 function gameMode(){return mode==='fun'?funGame:mode;}
 function gameName(value=gameMode()){return value==='aram'?'隨機單中':'召喚峽谷';}
@@ -115,7 +115,7 @@ function showResult(){const r=results[option];if(!r)return;$('#resultContent').h
  $('#gapValue').textContent=Math.abs(r.blueScore-r.redScore)+' 分';$('#fitValue').textContent=r.roleFit===null?'':r.roleFit+'%';$('#optionValue').textContent=(option+1)+' / '+results.length;$('#blueAvg').textContent=r.blueScore;$('#redAvg').textContent=r.redScore;
  for(const side of ['blue','red'])$('#'+side+'Players').innerHTML=r[side].map((p,i)=>{const best=bestRank(p);
  const leading=r.mode==='aram'?'<span class="aram-player-number">'+(i+1)+'</span>':laneHtml(p.assigned);
- return '<div class="team-player">'+leading+'<div class="player-info"><div class="id-name" title="'+esc(p.id)+'">'+esc(p.id)+'</div><button class="edit-btn" data-edit="'+players.findIndex(q=>q.id===p.id&&q.region===p.region)+'" '+(busy?'disabled':'')+'>編輯</button></div><div class="result-rank">'+rankHtml(best?.rank||p.solo||p.flex)+'<div class="hint">'+(best?'採用'+best.queue+' · ':'')+p.score+' 分</div></div></div>';}).join('');}
+ return '<div class="team-player ranked-player">'+leading+'<div class="player-info"><div class="id-name" title="'+esc(p.id)+'">'+esc(p.id)+'</div><button class="edit-btn" data-edit="'+players.findIndex(q=>q.id===p.id&&q.region===p.region)+'" '+(busy?'disabled':'')+'>編輯</button></div><div class="result-rank">'+rankHtml(best?.rank||p.solo||p.flex)+'<div class="hint">'+(best?'採用'+best.queue+' · ':'')+p.score+' 分</div></div></div>';}).join('');}
 $('#alternativeBtn').onclick=()=>{if(mode==='fun'){generate();return;}option=(option+1)%results.length;showResult();};$('#swapBtn').onclick=()=>{const r=results[option];[r.blue,r.red]=[r.red,r.blue];[r.blueScore,r.redScore]=[r.redScore,r.blueScore];showResult();};
 $('#copyBtn').onclick=async()=>{const r=results[option];let text;
  if(r.entertainment){
