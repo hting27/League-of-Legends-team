@@ -417,15 +417,10 @@ function showResult(){const r=results[option];if(!r)return;$('#resultContent').h
  const leading=r.mode==='aram'?'<span class="aram-player-number">'+(i+1)+'</span>':laneHtml(p.assigned);
  return '<div class="team-player ranked-player">'+leading+'<div class="player-info"><div class="id-name" title="'+esc(p.id)+'">'+esc(p.id)+'</div><button class="edit-btn" data-edit="'+players.findIndex(q=>q.id===p.id&&q.region===p.region)+'" '+(busy?'disabled':'')+'>編輯</button></div><div class="result-rank">'+rankHtml(best?.rank||p.solo||p.flex)+'<div class="hint">'+(best?'採用'+best.queue+' · ':'')+p.score+' 分</div></div></div>';}).join('');}
 $('#alternativeBtn').onclick=()=>{if(mode==='fun'){generate();return;}option=(option+1)%results.length;showResult();};$('#swapBtn').onclick=()=>{const r=results[option];[r.blue,r.red]=[r.red,r.blue];[r.blueScore,r.redScore]=[r.redScore,r.blueScore];showResult();};
-$('#copyBtn').onclick=async()=>{const r=results[option];let text;
- if(r.entertainment){
-  text='自動分組 · 娛樂模式 · '+gameName(r.mode)+'\n';
-  for(const side of ['blue','red'])text+='\n'+(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人）\n'+r[side].map(p=>(r.mode==='rift'?p.assigned+'：':'')+p.id).join('\n')+'\n';
- }else{
-  text='自動分組 · '+modeName()+(r.strategy==='random'?' · 全部隨機':'')+'\n單雙、彈性取高\n';
-  for(const side of ['blue','red'])text+='\n'+(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人） · 平均參考分 '+r[side+'Score']+'\n'+r[side].map(p=>(r.mode==='aram'?'':p.assigned+'：')+p.id).join('\n')+'\n';
-  text+='\n平均分差 '+Math.abs(r.blueScore-r.redScore)+(r.mode==='aram'?'':' · 路線適性 '+r.roleFit+'%')+'\n參考分不是 MMR 或預測勝率。';
- }
+$('#copyBtn').onclick=async()=>{const r=results[option];
+ const title=r.entertainment?'娛樂模式 · '+gameName(r.mode):gameName(r.mode);
+ const teamText=side=>(side==='blue'?'藍方':'紅方')+'（'+r[side].length+' 人）\n'+r[side].map(p=>(r.mode==='rift'?p.assigned+'：':'')+p.id).join('\n');
+ const text=title+'\n'+teamText('blue')+'\n\n'+teamText('red');
  try{await navigator.clipboard.writeText(text);toast('已複製，可以貼給朋友了。');}catch{const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='poro-teams.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('無法存取剪貼簿，已下載文字檔。');}
 };
 function openEdit(i){editIndex=i;const p=players[i];$('#editName').textContent=p.id;$('#rankEditors').innerHTML=['solo','flex'].map(k=>{const r=p[k]||{tier:'UNKNOWN',division:4,lp:0};return '<div class="rank-editor"><h3>'+(k==='solo'?'單雙積分':'彈性積分')+'</h3><div><label>牌位<select id="'+k+'Tier"><option value="UNKNOWN">尚未取得</option><option value="UNRANKED">未定級</option>'+TIERS.map((t,j)=>'<option value="'+t+'">'+TIER_NAMES[j]+'</option>').join('')+'</select></label><label>分區<select id="'+k+'Division">'+[1,2,3,4].map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select></label><label>LP<input id="'+k+'LP" type="number" min="0" max="9999" value="'+Number(r.lp||0)+'" required></label></div></div>';}).join('');for(const k of ['solo','flex']){const r=p[k]||{};$('#'+k+'Tier').value=r.tier||'UNKNOWN';$('#'+k+'Division').value=r.division||4;}$('#mainRole').value='';$('#secondRole').value='';$('#editDialog').showModal();}
