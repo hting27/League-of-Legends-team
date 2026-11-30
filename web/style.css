@@ -67,3 +67,9 @@ body:not([data-section=fun]) .fun-only,body[data-section=fun] .ranked-only,body[
 @media(max-width:580px){.workspace .settings-title{gap:12px;padding-right:0}}
 
 .workspace>.balance-settings{border-bottom:0}
+
+/* Share a four-character label column so both dropdowns align exactly. */
+.workspace .settings-title h2,.workspace .server-heading h2{flex:0 0 4em;white-space:nowrap}
+.workspace .server-heading{justify-content:flex-start;gap:20px;padding-right:80px;min-width:0}
+.workspace .server-heading select{flex:1;min-width:0;max-width:460px}
+@media(max-width:580px){.workspace .server-heading{gap:12px;padding-right:0}}
