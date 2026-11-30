@@ -65,3 +65,5 @@ body:not([data-section=fun]) .fun-only,body[data-section=fun] .ranked-only,body[
 .workspace .settings-title select{flex:1;min-width:0;max-width:460px}
 .settings-poro{top:50%;transform:translateY(-50%)}
 @media(max-width:580px){.workspace .settings-title{gap:12px;padding-right:0}}
+
+.workspace>.balance-settings{border-bottom:0}
