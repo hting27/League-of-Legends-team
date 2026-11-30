@@ -35,3 +35,10 @@ body[data-mode=aram] .workspace{grid-template-columns:minmax(0,1fr);max-width:68
 .service-notice{padding:12px 18px;margin-bottom:18px;border:1px solid var(--line);border-radius:6px;background:#22313d;color:#c7dae5;font-size:.875rem}
 
 body:not([data-section=fun]) .fun-only,body[data-section=fun] .ranked-only,body[data-section=fun] .match-stats,body[data-section=fun] .team-avg{display:none!important}.fun-only .settings-grid label{font-size:.875rem}body[data-section=fun] .team-player{min-height:85px}
+
+/* One complete row of poros, retaining the original footer icon dimensions. */
+.poro-parade{display:grid;grid-template-columns:repeat(auto-fit,48px);grid-auto-rows:41px;justify-content:space-between;gap:12px;height:41px;width:100%;overflow:hidden}
+.poro-parade>img{display:block;width:48px;height:41px;object-fit:contain}
+.poro-friend{display:block;width:48px;height:41px;background-image:url('/poro-friends.png');background-size:700% 300%;background-repeat:no-repeat}
+
+.poro-random{background-image:url('/poro-friends.png');background-size:700% 300%;background-repeat:no-repeat;pointer-events:none}

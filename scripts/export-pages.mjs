@@ -10,5 +10,5 @@ let html=readFileSync('web/index.html','utf8')
  .replace('<script type="module">','<script src="./config.js?v='+configVersion+'"></script><script type="module">');
 writeFileSync('index.html',html);
 mkdirSync('assets',{recursive:true});
-for(const name of ['poro.png','poro-snow.png','poro-snack.png','SOURCES.md'])copyFileSync('web/assets/'+name,'assets/'+name);
+for(const name of ['poro.png','poro-snow.png','poro-snack.png','poro-friends.png','SOURCES.md'])copyFileSync('web/assets/'+name,'assets/'+name);
 console.log('Generated root index.html and relative assets for GitHub Pages.');

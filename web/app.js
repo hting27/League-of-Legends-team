@@ -85,7 +85,6 @@ function setMode(next){
  mode=target;resolutionState=[];resolutionKey='';renderResolutions();
  for(const m of ['rift','aram','fun']){const active=mode===m;$('#'+m+'Mode').classList.toggle('active',active);$('#'+m+'Mode').setAttribute('aria-pressed',String(active));}
  $('#modeTitle').textContent=mode==='fun'?'娛樂模式分組':gameName()+'分組';
- $('#heroPoroLeft').src=mode==='fun'?'/poro-snow.png':mode==='aram'?'/poro.png':'/poro-snack.png';$('#heroPoroRight').src=mode==='fun'?'/poro-snack.png':mode==='aram'?'/poro-snow.png':'/poro.png';
  if(!$('#ids').value.trim())$('#ids').value=players.map(p=>p.id).join('\n');
  invalidate();render();save();
  if(hadResults&&canGenerate()&&mode!=='fun'&&previous!=='fun'){results=balance(players,groupingOptions());option=0;showResult();}
@@ -136,3 +135,15 @@ try{const data=JSON.parse(localStorage.getItem(storageKey)||'null');if(data){
  if(data.funGame==='aram')funGame='aram';
  if(data.roleWeight!==undefined)$('#roleWeight').value=data.roleWeight;
 }}catch{}$('#funGame').value=funGame;setMode(initialMode);
+
+// Draw once per page load. Both mode settings share the same visual slot.
+function initializePoroArt(){
+ const choices=Array.from({length:21},(_,i)=>i);
+ for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
+ document.querySelectorAll('.poro-random').forEach(el=>{
+  const index=choices[Number(el.dataset.poroSlot)];
+  el.dataset.poroIndex=String(index);
+  el.style.backgroundPosition=((index%7)*100/6)+'% '+Math.floor(index/7)*50+'%';
+ });
+}
+initializePoroArt();
